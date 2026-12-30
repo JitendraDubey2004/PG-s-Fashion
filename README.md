@@ -9,9 +9,23 @@ PG's Fashion is a full-stack fashion e-commerce application. It includes a React
 - Authenticated accounts, saved addresses, wishlist, and shopping bag
 - Server-calculated checkout totals, Razorpay signature verification, and stock checks
 - Admin dashboard for products, orders, users, analytics, stock, and ImageKit image import
-- Optional Gemini-powered chatbot, stylist, and product/review assistance
+- Gemini-powered visual search, fashion chatbot, outfit stylist, and review summaries
+- Personalized catalog recommendations and browser-based voice search
 - Order email notifications and SMS OTP login when provider credentials are configured
 - Responsive storefront and help pages
+
+## AI and discovery features
+
+Gemini features run through the backend using the Google Gen AI Interactions API. Set `GEMINI_API_KEY` to enable them; `GEMINI_MODEL` can override the default `gemini-3.8-flash`. The AI uses published catalog data, so useful results depend on having complete product details and reviews.
+
+- **Visual search:** Upload a clothing or fashion image from **Search by photo**. Gemini Vision extracts descriptive keywords, then the app searches published product titles, brands, and categories for matches. This is keyword-based catalog matching, not pixel-level or embedding-based image similarity.
+- **Fashion chatbot:** Ask the PG's Fashion Assistant about products and fashion choices. It receives up to 20 published products as catalog context and can link to matching product pages.
+- **AI outfit stylist:** On a product page, **Complete The Look** asks Gemini to choose up to two complementary products from other categories for the same gender. It needs suitable published catalog items to suggest.
+- **AI review summary:** Product review pages can show a short summary plus common pros and cons based on submitted reviews. The summary is unavailable when there are no reviews.
+- **Personalized recommendations:** Signed-in shoppers can receive recommendations scored from their wishlist, bag, and order history, with product ratings as an additional signal. This is application-side content scoring, not a Gemini-generated or trained machine-learning model.
+- **Voice search:** The search control can accept speech through the browser's Web Speech API where the browser supports it. This feature does not require a Gemini key.
+
+AI responses are suggestions, not guarantees. Keep the Gemini key on the backend and configure it only in `backend/config/config.env`.
 
 ## Technology
 
@@ -61,7 +75,7 @@ Edit `backend/config/config.env` on your machine. **Never commit this file or pa
 | `RAZORPAY_API_KEY`, `RAZORPAY_API_SECRET` | Payments | Razorpay credentials; keep the secret on the backend. |
 | `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT` | Image import | The private key must remain backend-only. |
 | `IMAGEKIT_PRODUCT_FOLDER` | Image import | Optional; defaults to `/products`. |
-| `GEMINI_API_KEY` | Gemini features | Enables chatbot, stylist, visual search assistance, and review sentiment. |
+| `GEMINI_API_KEY` | Gemini features | Enables visual search, chatbot, outfit stylist, and review summaries. |
 | `GEMINI_MODEL` | Gemini features | Optional; defaults to `gemini-3.8-flash`. |
 | `YOUR_API_KEY` | SMS OTP | Fast2SMS authorization key. |
 | `SMPT_SERVICE`, `SMPT_HOST`, `SMPT_PORT`, `SMPT_MAIL`, `SMPT_PASSWORD` | Email | Uses the exact `SMPT_*` spelling shown in the example file. Configure the fields required by your SMTP provider. |
