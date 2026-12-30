@@ -11,6 +11,7 @@ import {
     CLEAR_ERRORS
 } from '../const/productconst'
 import axios from 'axios'
+import { getApiErrorMessage } from './apiError'
 
 export const newReview = (reviewData) => async (dispatch) => {
     try {
@@ -29,30 +30,26 @@ export const newReview = (reviewData) => async (dispatch) => {
     } catch (error) {
         dispatch({
             type: NEW_REVIEW_FAIL,
-            payload: error.response.data.message,
+            payload: getApiErrorMessage(error),
         });
     }
 };
 
 export const Allproduct = (e=1) => async (dispatch) => {
-    let url = window.location.href
-   
     try {
 
         dispatch({ type: REQUEST_PRODUCTS })
 
-      
-       
-   let link = url.includes('?') ? `?${url.split("?")[1]}&width=${window.screen.width}&page=${e}` : `?width=${window.screen.width}&page=${e}`
-          
-    //    let link1 = link ? link +=  `&width=${window.screen.width}` : 
-        const { data } = await axios.get(`/api/v1/products${link}`)
+        const params = new URLSearchParams(window.location.search)
+        params.set('width', String(window.innerWidth))
+        params.set('page', String(e))
+        const { data } = await axios.get(`/api/v1/products?${params.toString()}`)
 
         dispatch({ type: SUCCESS_PRODUCTS, payload: data.products, pro:data.pro, length:data.length })
 
     } catch (error) {
 
-        dispatch({ type: FAIL_PRODUCTS, payload: error.response.data.message })
+        dispatch({ type: FAIL_PRODUCTS, payload: getApiErrorMessage(error) })
 
     }
 }
@@ -68,7 +65,7 @@ export const singleProduct = (id) => async (dispatch) => {
 
     } catch (error) {
 
-        dispatch({ type: FAIL_SINGLE_PRODUCTS, payload: error.response.data.message })
+        dispatch({ type: FAIL_SINGLE_PRODUCTS, payload: getApiErrorMessage(error) })
     }
 }
 

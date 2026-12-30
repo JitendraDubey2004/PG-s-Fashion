@@ -1,9 +1,18 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
 const Product = require("../model/productmodel");
 const A = require("../Middelwares/resolveandcatch");
+const generateGeminiContent = require("../utilis/gemini");
 
 exports.getChatResponse = A(async (req, res, next) => {
   const { message, history } = req.body;
+
+  if (!message || typeof message !== "string") {
+    return res.status(400).json({
+      success: false,
+      message: "A message is required.",
+    });
+  }
+
+  const safeHistory = Array.isArray(history) ? history : [];
 
   if (!process.env.GEMINI_API_KEY) {
     return res.status(500).json({
@@ -12,11 +21,8 @@ exports.getChatResponse = A(async (req, res, next) => {
     });
   }
 
-  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-  const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-
   // Fetch some products to provide context
-  const products = await Product.find().limit(20);
+  const products = await Product.find({ isDraft: { $ne: true } }).limit(20);
   const productContext = products.map(p => ({
     id: p._id,
     brand: p.brand,
@@ -37,30 +43,24 @@ exports.getChatResponse = A(async (req, res, next) => {
     1. Be polite and professional.
     2. If a user asks for recommendations, refer to the product list provided.
     3. If a product they want isn't in the list, suggest the closest alternative or ask for more details.
-    4. Provide direct links to products if possible (the link format is /product/ID).
+    4. Provide direct links to products if possible (the link format is /products/ID).
     5. Keep responses concise and helpful.
   `;
 
-  const chat = model.startChat({
-    history: [
-      {
-        role: "user",
-        parts: systemInstruction,
-      },
-      {
-        role: "model",
-        parts: "Understood. I am now the PG's Fashion Assistant. How can I help you today?",
-      },
-      ...history.map(h => ({
-        role: h.role === "user" ? "user" : "model",
-        parts: h.parts,
-      }))
-    ],
-  });
-
-  const result = await chat.sendMessage(message);
-  const response = await result.response;
-  const text = response.text();
+  const conversationHistory = safeHistory
+    .filter((entry) => entry && typeof entry === "object")
+    .map((entry) => {
+      const role = entry.role === "user" ? "User" : "Assistant";
+      const content = typeof entry.parts === "string" ? entry.parts : JSON.stringify(entry.parts || "");
+      return `${role}: ${content}`;
+    })
+    .join("\n");
+  const input = [
+    systemInstruction,
+    conversationHistory && `Conversation history:\n${conversationHistory}`,
+    `User: ${message}`,
+  ].filter(Boolean).join("\n\n");
+  const text = await generateGeminiContent(input);
 
   res.status(200).json({
     success: true,

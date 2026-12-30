@@ -10,7 +10,7 @@ exports.isAuthenticateuser = A(async(req, res, next)=>{
        return next( new ErrorHandler('User token has been expired or not been genrated', 400)) 
     }
 
-    const verifytoken = jwt.verify(token, process.env.SECRETID)
+    const verifytoken = jwt.verify(token, process.env.JWT_SECRET)
     req.user = await User.findById(verifytoken.id)
     next()
 })

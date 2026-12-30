@@ -22,6 +22,7 @@ import {
     CLEAR_ERRORS
 } from '../const/userconst'
 import axios from 'axios'
+import { getApiErrorMessage } from './apiError'
 
 export const registermobile = (userData) => async (dispatch) => {
 
@@ -36,7 +37,7 @@ export const registermobile = (userData) => async (dispatch) => {
 
     } catch (error) {
 
-        dispatch({ type: FAIL_USER_NO, payload: error.response.data.message })
+        dispatch({ type: FAIL_USER_NO, payload: getApiErrorMessage(error) })
 
     }
 }
@@ -46,16 +47,13 @@ export const getuser = () => async (dispatch) => {
     try {
 
         dispatch({ type: REQUEST_USER })
-        const mobile = JSON.parse(localStorage.getItem('mobileno'))
-        const mobileno = Number(mobile.phonenumber)
-
-        const { data } = await axios.get(`/api/v1/user/${mobileno}`)
+        const { data } = await axios.get('/api/v1/user/me')
 
         dispatch({ type: SUCCESS_USER, payload: data.user })
 
     } catch (error) {
 
-        dispatch({ type: FAIL_USER, payload: error.response.data.message })
+        dispatch({ type: FAIL_USER, payload: getApiErrorMessage(error) })
 
     }
 }
@@ -74,9 +72,9 @@ export const otpverifie = (otp) => async (dispatch) => {
 
         dispatch({ type: SUCCESS_VERIFY_OTP, payload: data.user })
 
-    } catch (Error) {
+    } catch (error) {
       
-        dispatch({ type: FAIL_VERIFY_OTP, payload: Error.response.data.message })
+        dispatch({ type: FAIL_VERIFY_OTP, payload: getApiErrorMessage(error) })
 
     }
 }
@@ -93,9 +91,9 @@ export const resendotp = () => async (dispatch) => {
 
         dispatch({ type: SUCCESS_RESEND_OTP, payload: data.success })
 
-    } catch (Error) {
+    } catch (error) {
     
-        dispatch({ type: FAIL_RESEND_OTP, payload: Error.response.data.message })
+        dispatch({ type: FAIL_RESEND_OTP, payload: getApiErrorMessage(error) })
 
     }
 }
@@ -113,9 +111,9 @@ export const updateuser = (userdata) => async (dispatch) => {
 
         dispatch({ type: SUCCESS_UPDATE_USER, payload: data.user })
 
-    } catch (Error) {
+    } catch (error) {
     
-        dispatch({ type: FAIL_UPDATE_USER, payload: Error.response.data.message })
+        dispatch({ type: FAIL_UPDATE_USER, payload: getApiErrorMessage(error) })
 
     }
 }
@@ -132,9 +130,9 @@ export const updatedetailsuser = (userdata, id) => async (dispatch) => {
 
         dispatch({ type: SUCCESS_UPDATE_DETAILS_USER, payload: data.success })
 
-    } catch (Error) {
+    } catch (error) {
     
-        dispatch({ type: FAIL_UPDATE_DETAILS_USER, payload: Error.response.data.message })
+        dispatch({ type: FAIL_UPDATE_DETAILS_USER, payload: getApiErrorMessage(error) })
 
     }
 }
@@ -149,9 +147,9 @@ export const logout = () => async (dispatch) => {
 
         dispatch({ type: SUCCESS_LOGOUT, payload: data.success })
 
-    } catch (Error) {
+    } catch (error) {
     
-        dispatch({ type: FAIL_LOGOUT, payload: Error.response.data.message })
+        dispatch({ type: FAIL_LOGOUT, payload: getApiErrorMessage(error) })
 
     }
 }

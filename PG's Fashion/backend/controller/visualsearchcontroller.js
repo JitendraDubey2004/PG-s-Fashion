@@ -1,16 +1,6 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
 const Product = require("../model/productmodel");
 const A = require("../Middelwares/resolveandcatch");
-
-// Converts multer file buffer to the format required by Gemini API
-function fileToGenerativePart(fileBuffer, mimeType) {
-  return {
-    inlineData: {
-      data: fileBuffer.toString("base64"),
-      mimeType
-    },
-  };
-}
+const generateGeminiContent = require("../utilis/gemini");
 
 exports.visualSearch = A(async (req, res, next) => {
     if (!req.file) {
@@ -21,11 +11,6 @@ exports.visualSearch = A(async (req, res, next) => {
         return res.status(500).json({ success: false, message: "GEMINI_API_KEY is missing" });
     }
 
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" }); // Use 1.5 flash for multimodal
-
-    const imagePart = fileToGenerativePart(req.file.buffer, req.file.mimetype);
-
     const prompt = `
     Analyze this image of clothing/fashion.
     Provide a comma-separated list of exactly 5 keywords that describe this item.
@@ -35,9 +20,14 @@ exports.visualSearch = A(async (req, res, next) => {
     `;
 
     try {
-        const result = await model.generateContent([prompt, imagePart]);
-        const response = await result.response;
-        const text = response.text().trim();
+        const text = await generateGeminiContent([
+            { type: "text", text: prompt },
+            {
+                type: "image",
+                data: req.file.buffer.toString("base64"),
+                mime_type: req.file.mimetype,
+            },
+        ]);
 
         const keywords = text.split(',').map(k => k.trim());
         
@@ -46,6 +36,7 @@ exports.visualSearch = A(async (req, res, next) => {
         const searchRegex = new RegExp(keywords.join('|'), 'i');
 
         const matchingProducts = await Product.find({
+            isDraft: { $ne: true },
             $or: [
                 { title: { $regex: searchRegex } },
                 { brand: { $regex: searchRegex } },

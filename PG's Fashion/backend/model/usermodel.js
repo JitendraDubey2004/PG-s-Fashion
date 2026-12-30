@@ -72,7 +72,7 @@ const usermodel = new mongoose.Schema({
 
 usermodel.methods.getJWTToken = function () {
    
-    return jwtToken.sign({id:this._id}, process.env.SECRETID, {expiresIn: '2d'})
+    return jwtToken.sign({id:this._id}, process.env.JWT_SECRET, {expiresIn: '2d'})
 }
 
 module.exports = mongoose.model('MynUser', usermodel)

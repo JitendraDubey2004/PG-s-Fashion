@@ -9,7 +9,7 @@ const orders = new mongoose.Schema({
     orderItems: [{
         product: {
             type:mongoose.ObjectId,
-            ref:"myntraproduct",
+            ref:"Product",
             required:true
         },
         qty:{
@@ -23,9 +23,19 @@ const orders = new mongoose.Schema({
     },
     paymentInfo:{
         status: { type: String, required: true },
+        id: { type: String },
+        razorpayOrderId: { type: String },
     },
-    
+    amountPaid: {
+        type: Number,
+        min: 0,
+    },
+    couponCode: {
+        type: String,
+    },
 
 })
+
+orders.index({ 'paymentInfo.razorpayOrderId': 1 }, { unique: true, sparse: true })
 
 module.exports = mongoose.model('MynOrder', orders)

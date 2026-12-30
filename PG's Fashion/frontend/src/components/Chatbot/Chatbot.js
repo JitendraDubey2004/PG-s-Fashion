@@ -1,7 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import './Chatbot.css';
-import { BsChatDots, BsSend, BsX } from 'react-icons/bs';
+import { BsChatDots, BsX } from 'react-icons/bs';
+import { MdSend } from 'react-icons/md';
+import { Link } from 'react-router-dom';
+import { getApiErrorMessage } from '../../action/apiError';
+
+const renderMessage = (text) => text.split(/(\/products\/[a-f\d]{24})/gi).map((part, index) => (
+    /^\/products\/[a-f\d]{24}$/i.test(part)
+        ? <Link key={`${part}-${index}`} to={part} className='underline text-[#ff3f6c]'>View product</Link>
+        : part
+));
 
 const Chatbot = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -38,7 +47,7 @@ const Chatbot = () => {
             }
         } catch (error) {
             console.error("Chatbot Error:", error);
-            setChatHistory(prev => [...prev, { role: 'model', parts: "Sorry, I'm having trouble connecting right now." }]);
+            setChatHistory(prev => [...prev, { role: 'model', parts: `Sorry, I couldn't get a response: ${getApiErrorMessage(error)}` }]);
         } finally {
             setLoading(false);
         }
@@ -66,7 +75,7 @@ const Chatbot = () => {
                         )}
                         {chatHistory.map((chat, index) => (
                             <div key={index} className={`message ${chat.role}`}>
-                                {chat.parts}
+                                {renderMessage(chat.parts)}
                             </div>
                         ))}
                         {loading && <div className="message model loading">Typing...</div>}
@@ -79,7 +88,7 @@ const Chatbot = () => {
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
                         />
-                        <button type="submit"><BsSend size={20} /></button>
+                        <button type="submit"><MdSend size={20} /></button>
                     </form>
                 </div>
             )}

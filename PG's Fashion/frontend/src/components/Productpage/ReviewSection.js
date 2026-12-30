@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { newReview } from '../../action/productaction';
 import { NEW_REVIEW_RESET } from '../../const/productconst';
 import { useAlert } from 'react-alert';
+import { singleProduct } from '../../action/productaction';
 
 const ReviewSection = ({ productId, reviews }) => {
     const dispatch = useDispatch();
@@ -12,6 +13,7 @@ const ReviewSection = ({ productId, reviews }) => {
     const [comment, setComment] = useState('');
     const [sentiment, setSentiment] = useState(null);
     const [loadingSentiment, setLoadingSentiment] = useState(false);
+    const [sentimentError, setSentimentError] = useState('');
 
     const { success, error } = useSelector((state) => state.newReview);
     const { isAuthentication, user } = useSelector((state) => state.user);
@@ -24,23 +26,28 @@ const ReviewSection = ({ productId, reviews }) => {
         if (success) {
             alert.success("Review Submitted Successfully");
             dispatch({ type: NEW_REVIEW_RESET });
+            dispatch(singleProduct(productId));
             setRating(0);
             setComment('');
         }
-    }, [dispatch, alert, error, success]);
+    }, [dispatch, alert, error, success, productId]);
 
     useEffect(() => {
         const fetchSentiment = async () => {
             if (reviews && reviews.length > 0) {
                 setLoadingSentiment(true);
+                setSentimentError('');
                 try {
                     const res = await fetch(`/api/v1/products/${productId}/sentiment`);
                     const data = await res.json();
                     if (data.success && data.sentiment) {
                         setSentiment(data.sentiment);
+                    } else {
+                        setSentimentError(data.message || 'AI review analysis is unavailable.')
                     }
                 } catch (err) {
                     console.error("Failed to fetch sentiment", err);
+                    setSentimentError('AI review analysis is unavailable. Please try again later.')
                 }
                 setLoadingSentiment(false);
             }
@@ -98,6 +105,8 @@ const ReviewSection = ({ productId, reviews }) => {
                         )}
                     </div>
                 </div>
+            ) : sentimentError ? (
+                <p className='mb-8 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800'>{sentimentError}</p>
             ) : null}
 
             <div className='mb-8 bg-gray-50 p-6 rounded-md'>
@@ -135,10 +144,10 @@ const ReviewSection = ({ productId, reviews }) => {
                         <div key={rev._id} className='border-b pb-4'>
                             <div className='flex items-center gap-2 mb-2'>
                                 <div className='w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-600'>
-                                    {rev.name.charAt(0).toUpperCase()}
+                                    {(rev.name || 'C').charAt(0).toUpperCase()}
                                 </div>
                                 <div>
-                                    <p className='font-semibold text-sm font1'>{rev.name}</p>
+                                    <p className='font-semibold text-sm font1'>{rev.name || 'Customer'}</p>
                                     <div className='text-yellow-400 text-xs'>
                                         {"★".repeat(rev.rating)}{"☆".repeat(5 - rev.rating)}
                                     </div>

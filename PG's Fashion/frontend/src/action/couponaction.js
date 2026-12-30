@@ -6,6 +6,7 @@ import {
     CLEAR_ERRORS
 } from '../const/couponconst';
 import axios from 'axios';
+import { getApiErrorMessage } from './apiError';
 
 export const applyCoupon = (code, cartTotal) => async (dispatch) => {
     try {
@@ -28,7 +29,7 @@ export const applyCoupon = (code, cartTotal) => async (dispatch) => {
     } catch (error) {
         dispatch({
             type: APPLY_COUPON_FAIL,
-            payload: error.response.data.message,
+            payload: getApiErrorMessage(error),
         });
     }
 };

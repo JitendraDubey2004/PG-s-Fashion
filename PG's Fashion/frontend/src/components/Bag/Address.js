@@ -9,9 +9,9 @@ import { GrClose } from 'react-icons/gr'
 
 const Address = () => {
   const [state, setstate] = useState(false)
-  const [state1, setstate1] = useState(false)
+  const [bagLoaded, setBagLoaded] = useState(false)
   const [edit, setedit] = useState('hidden')
-  const { user, isAuthentication } = useSelector(state => state.user)
+  const { user, isAuthentication, loading: userloading } = useSelector(state => state.user)
   const { bag, loading: bagloading } = useSelector(state => state.bag_data)
   const { success } = useSelector(state => state.updateuser2)
   const { couponInfo } = useSelector((state) => state.coupon);
@@ -19,23 +19,12 @@ const Address = () => {
   const redirect = useNavigate()
   const dispatch = useDispatch()
 
-  const [mrp, setmrp] = useState(0)
-  const [sp, setsp] = useState(0)
-  const [ds, setds] = useState(0)
-  if (bagloading === false && state1 === false) {
-    setstate1(true)
-    console.log(bag.orderItems.length)
-    let va = 0
-    let ss = 0
-    for (let i = 0; i < bag.orderItems.length; i++) {
-      va += bag.orderItems[i].product.mrp * bag.orderItems[i].qty
-      ss += bag.orderItems[i].product.sellingPrice * bag.orderItems[i].qty
-    }
-    setmrp(va)
-    setsp(ss)
-    let dd = va - ss
-    setds(dd)
-  }
+  const bagItems = Array.isArray(bag?.orderItems)
+    ? bag.orderItems.filter((item) => item.product)
+    : []
+  const mrp = bagItems.reduce((total, item) => total + (Number(item.product.mrp) || 0) * item.qty, 0)
+  const sp = bagItems.reduce((total, item) => total + (Number(item.product.sellingPrice) || 0) * item.qty, 0)
+  const ds = mrp - sp
 
 
   const [name, setname] = useState('')
@@ -76,23 +65,29 @@ const Address = () => {
           setstate(true)
 
         } else {
-          dispatch(getbag(user._id))
+          dispatch(getbag(user._id)).then(() => setBagLoaded(true))
           setname(user.name)
           setphonenumber(user.phonenumber)
-          setpincode(user.address.pincode)
-          setaddress1(user.address.address1)
-          setaddress2(user.address.address2)
-          setcitystate(user.address.citystate)
+          setpincode(user.address?.pincode || '')
+          setaddress1(user.address?.address1 || '')
+          setaddress2(user.address?.address2 || '')
+          setcitystate(user.address?.citystate || '')
           setstate(true)
         }
 
       }
     }
   }, [dispatch, user, state, userloading, isAuthentication, Alert, redirect]);
+
+  useEffect(() => {
+    if (bagLoaded && bagloading === false && bagItems.length === 0) {
+      redirect('/bag', { replace: true })
+    }
+  }, [bagItems.length, bagLoaded, bagloading, redirect])
   return (
     <Fragment>
       {
-        (userloading === false) &&
+        (userloading === false && isAuthentication && user) &&
 
         <Fragment >
           <div className='relative h-max border-[0.5px] border-b-slate-100 py-5 select-none'>
@@ -116,8 +111,8 @@ const Address = () => {
               <div className='rounded-sm shadow-md shadow-slate-300 w-full h-max hover:border-[1px] hover:border-slate-200 border-[1px] border-slate-100 mt-2 py-4 px-8'>
                 <div className='flex items-center'><input type="radio" className='-ml-5 accent-pink-500' checked={true} /> <h1 className='font1 ml-3 capitalize'> {user.name} </h1></div>
 
-                <h1 className='text-[#424553] mt-3 text-[13px] capitalize'>{user.address.address1}, {user.address.address2}</h1>
-                <h1 className='text-[#424553] text-[13px] capitalize'>{user.address.citystate}, {user.address.pincode}</h1>
+                <h1 className='text-[#424553] mt-3 text-[13px] capitalize'>{user.address?.address1}, {user.address?.address2}</h1>
+                <h1 className='text-[#424553] text-[13px] capitalize'>{user.address?.citystate}, {user.address?.pincode}</h1>
                 <h1 className='text-[#424553] mt-3 text-[13px] capitalize'>Mobile:&nbsp; <span className='font1'> {user.phonenumber}</span></h1>
 
                 <li className='text-[#424553] mt-3 text-[14px] capitalize list-disc'>pay on delivery Available</li>
@@ -133,9 +128,9 @@ const Address = () => {
                 <div>
                   <h1 className='font1 text-[#535766] text-[13px] mt-4'>DELIVERY ESTIMATES</h1>
                   {
-                    bag.orderItems.map((e) =>
+                    bagItems.map((e) =>
                       <div className='grid grid-cols-12 py-2 border-b-[1px] border-slate-200'>
-                        <div className="col-span-2 "><img src={e.product.images[0].url} alt="" className='w-full' /></div>
+                        <div className="col-span-2 "><img src={e.product.images?.[0]?.url || ''} alt={e.product.title || 'Product'} className='w-full' /></div>
                         <div className="text-center items-center flex justify-center capitalize text-xs col-span-10 h-full"> <h1> Estimated delivery by &nbsp;<span className='font-bold'>Tommorrow</span> </h1></div>
                       </div>
                     )
@@ -143,7 +138,7 @@ const Address = () => {
 
                   <div className="col-span-5 text-[14px] ">
                     <div className='mt-2 '>
-                      <h1 className='font1 text-[#535766] text-[12px]'>PRICE DETAILS<span className='text-[12px]'>&nbsp;({bagloading === false && bag.orderItems.length} items)</span></h1>
+                      <h1 className='font1 text-[#535766] text-[12px]'>PRICE DETAILS<span className='text-[12px]'>&nbsp;({bagItems.length} items)</span></h1>
                       <div className='text-[#535766] relative mt-2'>Total MRP<span className='absolute right-0'>&#8377;&nbsp;{mrp}</span></div>
                       <div className='text-[#535766] relative mt-2'>Discount on MRP<span className='absolute right-0 text-[#0db7af]'>-&#8377;&nbsp;{Math.round(ds)}</span></div>
                       
@@ -155,7 +150,7 @@ const Address = () => {
                       <div className='py-2 border-t-[1px] border-slate-200 bg-white 2xl:relative xl:relative lg:relative'>
                         <div className='relative font1 text-base'>Total Amount<span className='absolute right-0'>&#8377;&nbsp;{Math.round(sp - (couponInfo?.discountAmount || 0))}</span></div>
 
-                        <button className='mt-2 bg-[#ff3f6c] text-center w-full py-3 font1 text-bold text-white' onClick={() => redirect('/payment/bag')}> CONTINUE </button>
+                        <button className='mt-2 bg-[#ff3f6c] text-center w-full py-3 font1 text-bold text-white disabled:opacity-50' disabled={bagItems.length === 0} onClick={() => redirect('/payment/bag')}> CONTINUE </button>
                       </div>
                     </div>
 
@@ -185,19 +180,19 @@ const Address = () => {
 
                 <div className='mt-6 relative'>
                   <label htmlFor="name" className='bg-white left-4 -top-4 text-[#94969f] text-[12px] px-1 z-10 absolute'>Pincode*</label>
-                  <input type="text" className=' border-[1px] border-slate-300 w-full rounded-md text-[#282c3f] py-3 px-4 text-xs -mt-2' defaultValue={user.address.pincode} onChange={(e) => setpincode(e.target.value)} />
+                  <input type="text" className=' border-[1px] border-slate-300 w-full rounded-md text-[#282c3f] py-3 px-4 text-xs -mt-2' defaultValue={user.address?.pincode || ''} onChange={(e) => setpincode(e.target.value)} />
                 </div>
                 <div className='mt-6 relative'>
                   <label htmlFor="name" className='bg-white left-4 -top-4 text-[#94969f] text-[12px] px-1 z-10 absolute'>Address ( House No, Building, Street, Area )*</label>
-                  <input type="text" className=' border-[1px] border-slate-300 w-full rounded-md text-[#282c3f] py-3 px-4 text-xs -mt-2' defaultValue={user.address.address1} onChange={(e) => setaddress1(e.target.value)} />
+                  <input type="text" className=' border-[1px] border-slate-300 w-full rounded-md text-[#282c3f] py-3 px-4 text-xs -mt-2' defaultValue={user.address?.address1 || ''} onChange={(e) => setaddress1(e.target.value)} />
                 </div>
                 <div className='mt-6 relative'>
                   <label htmlFor="name" className='bg-white left-4 -top-4 text-[#94969f] text-[12px] px-1 z-10 absolute'>Address 2 </label>
-                  <input type="text" className=' border-[1px] border-slate-300 w-full rounded-md text-[#282c3f] py-3 px-4 text-xs -mt-2' defaultValue={user.address.address2} onChange={(e) => setaddress2(e.target.value)} />
+                  <input type="text" className=' border-[1px] border-slate-300 w-full rounded-md text-[#282c3f] py-3 px-4 text-xs -mt-2' defaultValue={user.address?.address2 || ''} onChange={(e) => setaddress2(e.target.value)} />
                 </div>
                 <div className='mt-6 relative'>
                   <label htmlFor="name" className='bg-white left-4 -top-4 text-[#94969f] text-[12px] px-1 z-10 absolute'>Locality / Town*</label>
-                  <input type="text" className=' border-[1px] border-slate-300 w-full rounded-md text-[#282c3f] py-3 px-4 text-xs -mt-2' defaultValue={user.address.citystate} onChange={(e) => setcitystate(e.target.value)} />
+                  <input type="text" className=' border-[1px] border-slate-300 w-full rounded-md text-[#282c3f] py-3 px-4 text-xs -mt-2' defaultValue={user.address?.citystate || ''} onChange={(e) => setcitystate(e.target.value)} />
                 </div>
 
               </div>

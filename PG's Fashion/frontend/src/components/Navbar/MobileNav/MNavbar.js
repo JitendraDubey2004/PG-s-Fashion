@@ -21,7 +21,6 @@ import { useDispatch} from 'react-redux'
 import { useAlert } from 'react-alert'
 import {registermobile} from '../../../action/useraction'
 import {MdArrowBack} from 'react-icons/md'
-import {Allproduct} from '../../../action/productaction'
 
 
 const MNavbar = ({ user }) => {
@@ -44,7 +43,10 @@ const MNavbar = ({ user }) => {
     const [Beauty, setBeauty] = useState(false)
     const classchange = () => setClass("block");
     const classunchange = () => setClass("hidden");
-    const handleClose = () => (setShow(false), redirect('/products'));
+    const handleClose = (category) => {
+        setShow(false)
+        redirect(category ? `/products?keyword=${encodeURIComponent(category)}` : '/products')
+    }
     const handleShow = () => setShow(true);
     const loginunchange = () => setClass("hidden");
     const loginClose = () => setShow(false);
@@ -180,49 +182,42 @@ const MNavbar = ({ user }) => {
       const [serdiv, setserdiv] = useState('hidden')
       const [state, setstate] = useState("")
 
+      function searchProducts() {
+          const params = new URLSearchParams()
+          if (state.trim()) params.set('keyword', state.trim())
+          const query = params.toString()
+          redirect(`/products${query ? `?${query}` : ''}`)
+          setserdiv('hidden')
+      }
+
       function searchenter(e) {
-       
-        if (e.keyCode == 13) {
-            if (state.trim()) {
-                redirect(`/products?keyword=${state}`)
-                dispatch(Allproduct())
-                setserdiv('hidden')
-            } else {
-                redirect('/products')
-                setserdiv('hidden')
-            }
-            
-        }
-     
+        if (e.key === 'Enter') searchProducts()
     }
 
     function searchenters() {
-        if (state.trim()) {
-            redirect(`/products?keyword=${state}`)
-            dispatch(Allproduct())
-            setserdiv('hidden')
-        } else {
-            redirect('/products')
-            setserdiv('hidden')
-        }
+        searchProducts()
     }
 
     return (
         <Fragment>
-            <div className='MNavbar hidden sticky top-0 bg-white overflow-x-hidden h-max z-10 ' >
+            <div className='MNavbar hidden sticky top-0 bg-white/95 backdrop-blur overflow-x-hidden h-max z-10 shadow-sm' >
                 <div className='relative w-full h-full'>
-                <div className=' border-b-2 h-14 px-3 py-3 '>
-                    <div className='my-auto grid grid-flow-col auto-cols-max'>
-                        <div className='flex '>
-                            <AiOutlineMenu className='text-3xl text-[#282c3f]' onClick={() => (handleShow(), classchange())} />
-                           <Link to='/'> <h1 className='text-[#282c3f] text-xl py-1 ml-2'>PG's Fashion</h1></Link>
+                <div className='border-b border-slate-100 h-14 px-3 py-2'>
+                    <div className='flex h-full w-full items-center justify-between'>
+                        <div className='flex items-center gap-3'>
+                            <button type='button' aria-label='Open menu' className='text-2xl text-[#282c3f]' onClick={() => (handleShow(), classchange())}>
+                                <AiOutlineMenu />
+                            </button>
+                           <Link to='/' className='flex items-center'>
+                                <img src={`${process.env.PUBLIC_URL}/pgs-fashion-logo.svg`} alt="PG's Fashion" className='w-32 h-auto' />
+                            </Link>
                         </div>
 
-                        <div className='absolute right-6'>
-                        <Link to='/bag'><BsHandbag className='float-right text-2xl ml-4' /></Link>
-                           <Link to='/my_wishlist'> <BsHeart className='float-right text-2xl ml-4' /></Link>
-                            <FiSearch className='float-right text-2xl ml-4' onClick={()=>setserdiv('block')}/>
-                            <GoDiffAdded className='float-right text-2xl ml-4' />
+                        <div className='flex items-center gap-4 text-[#282c3f]'>
+                            <GoDiffAdded className='text-xl' />
+                            <FiSearch className='text-xl' onClick={()=>setserdiv('block')}/>
+                            <Link to='/my_wishlist' aria-label='Wishlist'><BsHeart className='text-xl' /></Link>
+                            <Link to='/bag' aria-label='Bag'><BsHandbag className='text-xl' /></Link>
                         </div>
                     </div>
                     
@@ -310,13 +305,13 @@ const MNavbar = ({ user }) => {
                                 </ul>
                                 <hr />
                                 <div className='px-5 text-[#282c3fd2] text-sm'>
-                                    <h1 className='my-5'>PG's Fashion&nbsp;Studio&nbsp;<span className=' py-[2px] px-2 text-[8px] font-bold border-2 text-[#ee5f73] border-[#ee5f73] rounded-lg' >NEW</span></h1>
-                                    <h1 className='my-5'>PG's Fashion&nbsp;Mall&nbsp;<span className=' py-[2px] px-2 text-[8px] font-bold border-2 text-[#ee5f73] border-[#ee5f73] rounded-lg' >NEW</span></h1>
-                                    <h1 className='my-5'>PG's Fashion&nbsp;Insider</h1>
-                                    <h1 className='my-5'>Gift&nbsp;Cards</h1>
-                                    <h1 className='my-5'>Contact&nbsp;Us</h1>
-                                    <h1 className='my-5'>FAQs</h1>
-                                    <h1 className='my-5'>Legal</h1>
+                                    <Link to='/products' className='my-5 block'>PG's Fashion Studio</Link>
+                                    <Link to='/products' className='my-5 block'>PG's Fashion Mall</Link>
+                                    <Link to='/help/about' className='my-5 block'>PG's Fashion Insider</Link>
+                                    <Link to='/products?keyword=gift%20card' className='my-5 block'>Gift Cards</Link>
+                                    <Link to='/help/contact' className='my-5 block'>Contact Us</Link>
+                                    <Link to='/help/faq' className='my-5 block'>FAQs</Link>
+                                    <Link to='/help/terms' className='my-5 block'>Legal</Link>
                                 </div>
                             </Offcanvas.Body>
                         </Offcanvas>

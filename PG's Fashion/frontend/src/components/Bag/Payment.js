@@ -11,24 +11,35 @@ const Payment = () => {
     const dispatch = useDispatch();
     const alert = useAlert();
     const navigate = useNavigate();
-    const { user } = useSelector((state) => state.user);
+    const { user, isAuthentication, loading: userLoading } = useSelector((state) => state.user);
     const { bag, loading: bagLoading } = useSelector((state) => state.bag_data);
     const { error, success } = useSelector((state) => state.newOrder);
+    const { couponInfo } = useSelector((state) => state.coupon);
 
     const [totalPrice, setTotalPrice] = useState(0);
     const [loadingPayment, setLoadingPayment] = useState(false);
+    const [bagLoaded, setBagLoaded] = useState(false);
 
     useEffect(() => {
-        if (bag) {
-            let total = 0;
-            bag.orderItems.forEach((item) => {
-                total += item.product.sellingPrice * item.qty;
-            });
+        if (userLoading === false) {
+            if (!isAuthentication) {
+                navigate('/Login');
+            } else if (user?._id) {
+                dispatch(getbag(user._id)).then(() => setBagLoaded(true));
+            }
+        }
+    }, [dispatch, isAuthentication, navigate, user?._id, userLoading]);
+
+    useEffect(() => {
+        if (Array.isArray(bag?.orderItems)) {
+            const total = bag.orderItems.reduce((sum, item) => (
+                sum + (Number(item.product?.sellingPrice) || 0) * item.qty
+            ), 0);
             setTotalPrice(total);
         }
-
         if (error) {
             alert.error(error);
+            setLoadingPayment(false);
             dispatch(clearErrors());
         }
 
@@ -36,6 +47,12 @@ const Payment = () => {
             navigate("/success");
         }
     }, [dispatch, bag, error, alert, success, navigate]);
+
+    useEffect(() => {
+        if (bagLoaded && bagLoading === false && (!bag || !Array.isArray(bag.orderItems) || bag.orderItems.length === 0)) {
+            navigate('/bag', { replace: true });
+        }
+    }, [bag, bagLoaded, bagLoading, navigate]);
 
     const loadScript = (src) => {
         return new Promise((resolve) => {
@@ -53,6 +70,11 @@ const Payment = () => {
 
     const checkoutHandler = async (e) => {
         e.preventDefault();
+        if (!Array.isArray(bag?.orderItems) || bag.orderItems.length === 0) {
+            alert.error('Your bag is empty.');
+            navigate('/bag');
+            return;
+        }
         setLoadingPayment(true);
 
         const res = await loadScript(
@@ -70,7 +92,9 @@ const Payment = () => {
             const { data: { stripeApiKey } } = await axios.get("/api/v1/razorpayapikey");
 
             // Create Order on Backend
-            const { data: { order } } = await axios.post("/api/v1/payment/process", { amount: totalPrice });
+            const { data: { order } } = await axios.post("/api/v1/payment/process", {
+                couponCode: couponInfo?.coupon
+            });
 
             const options = {
                 key: stripeApiKey,
@@ -80,6 +104,9 @@ const Payment = () => {
                 description: "Payment for your shopping bag",
                 image: "https://www.pgsfashion.com/logo.png", // Optional
                 order_id: order.id,
+                modal: {
+                    ondismiss: () => setLoadingPayment(false),
+                },
                 handler: async function (response) {
                     try {
                         const verifyData = {
@@ -93,22 +120,18 @@ const Payment = () => {
                         if (verifyRes.data.success) {
                             // Payment verified, create final order in DB
                             const orderData = {
-                                user: user._id,
-                                orderItems: bag.orderItems.map(item => ({
-                                    product: item.product._id,
-                                    qty: item.qty
-                                })),
-                                paymentInfo: {
-                                    status: "Succeeded",
-                                    id: response.razorpay_payment_id
-                                },
+                                couponCode: couponInfo?.coupon,
+                                paymentInfo: verifyData,
                             };
-                            dispatch(createOrder(orderData));
+                            const orderCreated = await dispatch(createOrder(orderData));
+                            if (!orderCreated) setLoadingPayment(false);
                         } else {
                             alert.error("Payment verification failed");
+                            setLoadingPayment(false);
                         }
                     } catch (error) {
-                        alert.error("Payment verification failed");
+                        alert.error(error.response?.data?.message || "Payment verification failed");
+                        setLoadingPayment(false);
                     }
                 },
                 prefill: {
@@ -134,15 +157,14 @@ const Payment = () => {
             });
 
         } catch (error) {
-            console.log(error);
-            alert.error("Could not initialize payment. Please try again.");
+            alert.error(error.response?.data?.message || "Could not initialize payment. Please try again.");
             setLoadingPayment(false);
         }
     };
 
     return (
         <Fragment>
-            {bagLoading || loadingPayment ? <Loader /> : (
+            {userLoading || bagLoading || !bagLoaded || loadingPayment ? <Loader /> : (
                 <Fragment>
                     <div className='relative h-max border-[0.5px] border-b-slate-100 py-5 select-none'>
                         <div className='mx-auto text-[#696B79] w-max'>
@@ -175,7 +197,7 @@ const Payment = () => {
                             )}
                             <div className='flex justify-between font1 text-[#535766]'>
                                 <span>Order Total:</span>
-                                <span className='font-bold text-black'>&#8377; {totalPrice}</span>
+                                <span className='font-bold text-black'>&#8377; {Math.max(0, totalPrice - (couponInfo?.discountAmount || 0))}</span>
                             </div>
                         </div>
 
@@ -184,7 +206,7 @@ const Payment = () => {
                             onClick={checkoutHandler}
                             disabled={loadingPayment}
                         > 
-                            {loadingPayment ? "Processing..." : `Pay ₹ ${totalPrice}`}
+                            {loadingPayment ? "Processing..." : `Pay ₹ ${Math.max(0, totalPrice - (couponInfo?.discountAmount || 0))}`}
                         </button>
                     </div>
                 </Fragment>

@@ -41,16 +41,18 @@ const Wishlist = () => {
     }
 
 
-    function movetobag(user, product) {
+    async function movetobag(user, product) {
         const option ={
             user:user,
             orderItems:[
               {product:product, qty:1}
             ]}
-        dispatch(createbag(option))
-        Alert.success('Product added successfully in Bag')
-
-        delwish(user,product)
+        if (await dispatch(createbag(option))) {
+            Alert.success('Product added successfully in Bag')
+            delwish(user, product)
+        } else {
+            Alert.error('The product could not be added. Check the available stock and try again.')
+        }
     }
 
     useEffect(() => {

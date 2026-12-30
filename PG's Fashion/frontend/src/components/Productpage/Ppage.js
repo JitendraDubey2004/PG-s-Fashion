@@ -1,27 +1,30 @@
 import React, { useEffect, Fragment, useState, useRef } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { singleProduct } from '../../action/productaction'
 import { useDispatch, useSelector } from 'react-redux'
 import Loader from '../Loader/Loader'
 import './Ppage.css'
-import { BsHandbag, BsHeart, BsTag, BsCameraVideo } from 'react-icons/bs'
-import { BiSpreadsheet } from 'react-icons/bi'
+import { BsHandbag, BsHeart, BsCameraVideo } from 'react-icons/bs'
 import elementClass from 'element-class'
-import Single_product from '../Product/Single_product'
+import SingleProduct from '../Product/Single_product'
 import {VscChromeClose} from 'react-icons/vsc'
 import {useAlert} from 'react-alert'
-import {getuser} from '../../action/useraction'
 import {createbag, createwishlist, clearErrors} from '../../action/orderaction'
 import Footer from '../Footer/Footer'
 import ReviewSection from './ReviewSection';
+import OutfitSuggestions from '../Stylist/OutfitSuggestions';
+import ProductInformation from './ProductInformation';
 
 const Ppage = () => {
   const param = useParams()
   const alert  =useAlert()
   const dispatch = useDispatch()
   const { product, loading, similar } = useSelector(state => state.Sproduct)
-  const {loading: userloading, user, isAuthentication} = useSelector(state => state.user)
-  const {error, bag} = useSelector(state => state.bag)
+  const productImages = Array.isArray(product && product.images)
+    ? product.images.filter(image => image && image.url)
+    : []
+  const {user} = useSelector(state => state.user)
+  const {error} = useSelector(state => state.bag)
   const {error:werror} = useSelector(state => state.wishlist)
   const [img, setimg] = useState('')
   function Addclass() {
@@ -33,7 +36,11 @@ const Ppage = () => {
     elementClass(foo1).remove('visible')
   }
 
-  function addtobag() {
+  async function addtobag() {
+    if (!product || !Number.isSafeInteger(Number(product.stock)) || Number(product.stock) <= 0) {
+      alert.show('This product is currently out of stock')
+      return
+    }
     if (user) {
 
       const option ={
@@ -44,16 +51,18 @@ const Ppage = () => {
         
        }
      
-       dispatch(createbag(option))
-       
-      alert.success('Product added successfully in Bag')
+       if (await dispatch(createbag(option))) {
+         alert.success('Product added successfully in Bag')
+       } else {
+         alert.error('The product could not be added. Check the available stock and try again.')
+       }
 
      }else{
        alert.show('You have To Login To Add This Product Into Bag')
      }
   }
 
-  function addtowishlist() {
+  async function addtowishlist() {
     if (user) {
 
      const option ={
@@ -63,10 +72,11 @@ const Ppage = () => {
         ]
        
       }
-      console.log(option)
-      dispatch(createwishlist(option))
-
+      if (await dispatch(createwishlist(option))) {
         alert.success('Product added successfully in wishlist')
+      } else {
+        alert.error('The product could not be added to your wishlist.')
+      }
       
       
     }else{
@@ -74,7 +84,6 @@ const Ppage = () => {
     }
   }
 
-  const [state, setstate] = useState(false)
   const [showAR, setShowAR] = useState(false);
   const videoRef = useRef(null);
 
@@ -103,17 +112,11 @@ const Ppage = () => {
   };
   
   useEffect(() => {
-    
+    dispatch(singleProduct(param.id))
+    window.scrollTo(0, 0)
+  }, [dispatch, param.id])
 
-    if (state === false) {
-      dispatch(getuser())
-      dispatch(singleProduct(param.id))
-      
-      setstate(true)
-    }
-    
-    document.body.scrollTop = 0
-    document.documentElement.scrollTop = 0;
+  useEffect(() => {
     if(error){
       alert.error(error)
       dispatch(clearErrors())
@@ -122,19 +125,25 @@ const Ppage = () => {
       alert.error(werror)
       dispatch(clearErrors())
     }
-  }, [dispatch, param, error, alert, werror]);
+  }, [dispatch, error, alert, werror]);
+
+  useEffect(() => () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      videoRef.current.srcObject.getTracks().forEach(track => track.stop())
+    }
+  }, [])
 
   return (
     <Fragment>
       {
-        loading === false ?
+        loading === false && product ?
           <div>
             <div className='hidden fixed top-0 z-10 w-full h-screen imgfulldiv overflow-scroll ' >
               <div className='flex'>
               <div className='w-[10%] bg-[#2b2b2b6d] h-screen fixed top-0 left-0'onClick={Removeclass}></div>
                 <div className='min-h-screen w-[80%] mx-auto relative '>
                   <div className='absolute top-5 right-5 bg-white border-[1px] border-slate-200 font-thin text-[50px] text-slate-300 rounded-md cursor-pointer' onClick={Removeclass}><VscChromeClose/></div>
-                    <img src={img} alt="Product Image" className='min-h-screen w-full '/>
+                    <img src={img} alt="Product" className='min-h-screen w-full '/>
                 </div>
                 <div className='w-[10%] bg-[#2b2b2b6d] h-screen fixed right-0 top-0'onClick={Removeclass}></div>
               </div>
@@ -145,12 +154,12 @@ const Ppage = () => {
               <div className='h-max col-span-7'>
                 <div className='grid grid-cols-2 gap-2 '>
                   {
-                    product.images.map((e) =>
-                      <div className='w-full overflow-hidden' onClick={()=>(Addclass(),setimg(e.url))}>
-                        <img src={e.url} className='w-full border-[0.5px] border-slate-100 hover:-translate-y-1 hover:scale-110 duration-300 cursor-zoom-in ' alt="productImage" />
+                    productImages.length > 0 ? productImages.map((e, index) =>
+                      <div key={`${e.url}-${index}`} className='w-full overflow-hidden' onClick={() => { Addclass(); setimg(e.url) }}>
+                        <img src={e.url} className='w-full border-[0.5px] border-slate-100 hover:-translate-y-1 hover:scale-110 duration-300 cursor-zoom-in ' alt={`${product.title || 'Product'} view ${index + 1}`} />
                       </div>
 
-                    )
+                    ) : <p className='col-span-2 py-20 text-center text-slate-500'>Product images are not available.</p>
                   }
                 </div>
               </div>
@@ -162,83 +171,46 @@ const Ppage = () => {
                 </div>
                 <div className='border-b-[1px] border-slate-200  pb-6 pt-4'>
                   <h1 className='font1 text-xl font-semibold text-slate-800'>
-                    <span className="mr-4 font-bold">Rs. {Math.round(product.sellingPrice)}</span>
-                    <span className="line-through mr-4 font-extralight text-slate-500">Rs. {product.mrp}</span>
-                    <span className="text-[#f26a10e1]">( {-Math.round(product.sellingPrice / product.mrp * 100 - 100)}% OFF )</span> </h1>
+                    <span className="mr-4 font-bold">Rs. {Number.isFinite(Number(product.sellingPrice)) ? Math.round(product.sellingPrice) : 'Price unavailable'}</span>
+                    {Number(product.mrp) > Number(product.sellingPrice) && (
+                      <><span className="line-through mr-4 font-extralight text-slate-500">Rs. {product.mrp}</span>
+                      <span className="text-[#f26a10e1]">( {Math.round((1 - product.sellingPrice / product.mrp) * 100)}% OFF )</span></>
+                    )}</h1>
                   <h1 className='text-[#0db7af] font-semibold font1 text-sm mt-1'>inclusive of all taxes</h1>
                   <h1 className='font1 text-base font-semibold mt-8 mb-6'>SELECT SIZE</h1>
-                  <button className='px-6 py-3 rounded-[35px] font1 text-sm font-semibold text-[#ff3f6c] border-[1px] border-[#ff3f6c]'>{product.size}</button>
+                  {product.size && <button className='px-6 py-3 rounded-[35px] font1 text-sm font-semibold text-[#ff3f6c] border-[1px] border-[#ff3f6c]'>{product.size}</button>}
                   <br />
-                  <button className="font1 w-60 font-semibold text-base py-4 px-12 inline-flex items-center justify-center bg-[#ff3f6c] text-white mr-6  mt-4 rounded-md hover:bg-[#f64871]" onClick={addtobag}><BsHandbag className='mr-4' /> <span>ADD TO BAG</span></button>
+                  <button disabled={!Number.isSafeInteger(Number(product.stock)) || Number(product.stock) <= 0} className="font1 w-60 font-semibold text-base py-4 px-12 inline-flex items-center justify-center bg-[#ff3f6c] text-white mr-6 mt-4 rounded-md hover:bg-[#f64871] disabled:cursor-not-allowed disabled:opacity-50" onClick={addtobag}><BsHandbag className='mr-4' /> <span>ADD TO BAG</span></button>
                   <button className="font1 font-semibold text-base py-4 px-8 inline-flex items-center justify-center border-[1px] border-slate-300 mt-4 mr-6 rounded-md hover:border-[1px] hover:border-slate-900"onClick={addtowishlist}><BsHeart className='mr-4' /><span>WISHLIST</span></button>
                   <button className="font1 font-semibold text-base py-4 px-8 inline-flex items-center justify-center border-[1px] border-[#0db7af] text-[#0db7af] mt-4 rounded-md hover:bg-[#0db7af] hover:text-white transition-colors" onClick={openAR}><BsCameraVideo className='mr-4' /><span>VIRTUAL TRY-ON</span></button>
 
                 </div>
                 <div className='border-b-[1px] border-slate-200  pb-6 pt-4'>
-                  <h1 className='font1 text-base font-semibold text-slate-800'>
-                    <span className="mr-4 font-bold">&#8377; {Math.round(product.sellingPrice)}</span>
-                    <span className="line-through mr-4 font-extralight text-slate-500">Rs. {product.mrp}</span>
-                    <span className="text-[#f26a10e1]">( {-Math.round(product.sellingPrice / product.mrp * 100 - 100)}% OFF )</span> </h1>
-                  <h1 className='font1 '>Seller: <span className='text-[#ff3f6c] font-semibold'>{product.brand.toUpperCase()}</span> </h1>
-                </div>
-
-                <div className='border-b-[1px] border-slate-200  pb-6 pt-4'>
 
                   {
-                    product && product.bulletPoints.map((e) =>
-                      <div className='mb-2 font-extralight text-slate-600'>
+                    (product.bulletPoints || []).map((e, index) =>
+                      <div key={`${e.point}-${index}`} className='mb-2 font-extralight text-slate-600'>
                         {e.point}
                       </div>
                     )
                   }
-                  <h1 className='font1 flex items-center mt-8 font-semibold'>BEST OFFERS<BsTag className='ml-2' /></h1>
-                  <h1 className='font1 flex items-center mt-4 font-semibold'>Best Price:&nbsp; <span className='text-[#f26a10e1]'>&nbsp;Rs. {Math.round(product.sellingPrice)}</span></h1>
-                  <li className='list-disc mt-2'>Applicable on: Orders above Rs. 1599 (only on first purchase)</li>
-                  <li className='list-disc mt-2'>Coupon code: <span className='font-semibold'>PG250</span></li>
-                  <li className='list-disc mt-2'>Coupon Discount: Rs. 62 off (check cart for final savings)</li>
-
+                  {Number.isSafeInteger(Number(product.stock)) && (
+                    <p className='mt-6 font1 text-sm font-semibold'>
+                      {Number(product.stock) > 0 ? `${product.stock} available` : 'Currently out of stock'}
+                    </p>
+                  )}
                 </div>
 
-                <div className='border-b-[1px] border-slate-200 pb-6 pt-4 '>
+                <ProductInformation product={product} />
 
-                  <h1 className='font1 flex items-center mt-2 font-semibold'>PRODUCT DETAILS <BiSpreadsheet className='ml-2 text-xl' /></h1>
-                  <h1 className='mt-4'>
-                    <li className='list-none mt-2'>{product.productDetails}</li>
-                    <li className='list-none '>Warranty: 1 month</li>
-                    <li className='list-none '>Warranty provided by Brand Owner / Manufacturer</li>
-                  </h1>
-                  <h1 className='font1 flex items-center mt-4 font-semibold'>Size & Fit</h1>
-                  <li className='list-none mt-2'>{product.size}</li>
-                  <h1 className='font1 flex items-center mt-4 font-semibold'>Material & Care</h1>
-                  <li className='list-none mt-2'>{product.material}</li>
-                  <h1 className='font1 flex items-center mt-4 font-semibold'>Care Instructions:</h1>
-                  <div className='mt-2'>
-                    Wipe your jewellery with a soft cloth after every use
-                    Always store your jewellery in a flat box to avoid accidental scratches
-                    Keep sprays and perfumes away from your jewellery
-                    Do not soak your jewellery in water
-                    Clean your jewellery using a soft brush, dipped in jewellery cleaning solution only
-                  </div>
-                  <h1 className='font1 flex items-center mt-4 font-semibold'>Specifications</h1>
-                  {
-                    product.specification.map((e) =>
-                      <li className='list-none mt-2'>{e.point}</li>
-                    )
-                  }
-                </div>
-
-                <div className='border-b-[1px] border-slate-200 pb-6 pt-4 '>
-                  <li className='list-none mt-2'>Product Code:&nbsp;{product.style_no.toUpperCase()}</li>
-                  <li className='list-none mt-2'>Seller:&nbsp;<span className='text-[#ff3f6c] font-bold'>{product.brand.toUpperCase()}</span></li>
-                </div>
-
-                <ReviewSection productId={product._id} reviews={product.reviews} />
+                <ReviewSection productId={product._id} reviews={product.reviews || []} />
+                <OutfitSuggestions productId={product._id} />
 
               </div>
             </div>
             <h1 className='font1 flex items-center mt-4 font-semibold px-6 py-2'>SIMILAR PRODUCTS</h1>
             <ul className='grid grid-cols-2 2xl:grid-cols-5 xl:grid-cols-5 lg:grid-cols-5 2xl:gap-10 xl:gap-10 lg:gap-10 px-6'>
-              {similar && similar.map((pro) => (<Single_product pro={pro} key={pro._id} />))}
+              {similar && similar.map((pro) => (<SingleProduct pro={pro} key={pro._id} />))}
             </ul>
             <Footer/>
 
@@ -253,14 +225,14 @@ const Ppage = () => {
                   </h2>
                   <div className='relative w-full aspect-video bg-gray-200 rounded-lg overflow-hidden flex items-center justify-center'>
                     <video ref={videoRef} autoPlay playsInline className='w-full h-full object-cover scale-x-[-1]'></video>
-                    {product.images && product.images[0] && (
+                    {productImages[0] && (
                       <div className='absolute inset-0 flex items-center justify-center opacity-70 mix-blend-multiply'>
-                        <img src={product.images[0].url} alt='Product Overlay' className='max-h-[60%] object-contain pointer-events-none drop-shadow-2xl' />
+                        <img src={productImages[0].url} alt='Product overlay' className='max-h-[60%] object-contain pointer-events-none drop-shadow-2xl' />
                       </div>
                     )}
                     <div className='absolute bottom-4 left-0 right-0 text-center pointer-events-none'>
                        <p className='text-white bg-black/50 inline-block px-4 py-2 rounded-full font1 text-sm'>
-                          Step back and position yourself to try on {product.title.split(' ')[0]}
+                          Step back and position yourself to try on {product.title || 'this item'}
                        </p>
                     </div>
                   </div>
@@ -269,6 +241,12 @@ const Ppage = () => {
             )}
           </div>
           
+          : loading === false ?
+          <main className='mx-auto max-w-3xl px-6 py-20 text-center'>
+            <h1 className='font1 text-2xl font-semibold'>Product not found</h1>
+            <p className='mt-3 text-slate-600'>This product may have been removed or the link may be incorrect.</p>
+            <Link to='/products' className='mt-6 inline-block text-[#ff3f6c] underline'>Browse all products</Link>
+          </main>
           :
           <Loader />
       }

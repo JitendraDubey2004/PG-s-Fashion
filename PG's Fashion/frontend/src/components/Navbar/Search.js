@@ -1,16 +1,25 @@
-import React, { Fragment, useState } from 'react'
+import React, { Fragment, useEffect, useState } from 'react'
 import {FiSearch} from 'react-icons/fi'
 import { BsMic, BsMicFill } from 'react-icons/bs'
-import {Allproduct} from '../../action/productaction'
-import {useDispatch } from 'react-redux'
-import { useNavigate  } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 const Search = () => {
     
     const [state, setstate] = useState("")
     const [isListening, setIsListening] = useState(false)
-    const dispatch = useDispatch()
     const navigate = useNavigate ()
+    const location = useLocation()
+
+    useEffect(() => {
+        setstate(new URLSearchParams(location.search).get('keyword') || '')
+    }, [location.search])
+
+    const submitSearch = (value) => {
+        const params = new URLSearchParams()
+        if (value.trim()) params.set('keyword', value.trim())
+        const query = params.toString()
+        navigate(`/products${query ? `?${query}` : ''}`)
+    }
 
     const startListening = () => {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -30,8 +39,7 @@ const Search = () => {
         recognition.onresult = (event) => {
             const transcript = event.results[0][0].transcript;
             setstate(transcript);
-            navigate(`/products?keyword=${transcript}`);
-            dispatch(Allproduct());
+            submitSearch(transcript);
             setIsListening(false);
         };
 
@@ -49,12 +57,7 @@ const Search = () => {
 
     function searchenter(e) {
         e.preventDefault();
-        if (state.trim()) {
-            navigate(`/products?keyword=${state}`)
-            dispatch(Allproduct())
-        } else {
-            navigate('/products')
-        }
+        submitSearch(state)
      
     }
     return (

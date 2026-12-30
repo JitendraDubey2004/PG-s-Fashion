@@ -1,19 +1,33 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+const generateGeminiContent = require("../utilis/gemini");
 const Product = require("../model/productmodel");
 const A = require("../Middelwares/resolveandcatch");
+const mongoose = require("mongoose");
 
 exports.getOutfitSuggestions = A(async (req, res, next) => {
     const { productId } = req.params;
 
-    const currentProduct = await Product.findById(productId);
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+        return res.status(400).json({ success: false, message: "Invalid product ID" });
+    }
+
+    const currentProduct = await Product.findOne({ _id: productId, isDraft: { $ne: true } });
     if (!currentProduct) {
         return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
+    if (!process.env.GEMINI_API_KEY ||
+        process.env.GEMINI_API_KEY === "ENTER_YOUR_GEMINI_API_KEY_HERE") {
+        return res.status(503).json({
+            success: false,
+            message: "AI stylist is not configured"
+        });
     }
 
     // Fetch potential matching items (different categories, same gender)
     // We'll grab a sample to let Gemini choose the best ones
     const candidates = await Product.find({
         _id: { $ne: productId },
+        isDraft: { $ne: true },
         gender: currentProduct.gender,
         category: { $ne: currentProduct.category }
     }).limit(15);
@@ -21,9 +35,6 @@ exports.getOutfitSuggestions = A(async (req, res, next) => {
     if (candidates.length === 0) {
         return res.status(200).json({ success: true, outfit: [] });
     }
-
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
 
     const candidateList = candidates.map(p => ({
         id: p._id,
@@ -45,19 +56,39 @@ exports.getOutfitSuggestions = A(async (req, res, next) => {
     `;
 
     try {
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const text = response.text().trim();
-        
-        // Extract JSON array from response (handling potential markdown wrapping)
-        const jsonMatch = text.match(/\[.*\]/);
-        const suggestedIds = jsonMatch ? JSON.parse(jsonMatch[0]) : [];
+        const text = await generateGeminiContent(prompt);
 
-        const outfitProducts = await Product.find({ _id: { $in: suggestedIds } });
+        // Accept a plain JSON array or a model response wrapped in a code fence.
+        let suggestedIds = [];
+        try {
+            const jsonMatch = text.match(/\[[\s\S]*\]/);
+            suggestedIds = jsonMatch ? JSON.parse(jsonMatch[0]) : [];
+        } catch (parseError) {
+            suggestedIds = [];
+        }
+
+        const candidateIds = new Set(candidates.map(p => p._id.toString()));
+        const selectedIds = [...new Set(
+            (Array.isArray(suggestedIds) ? suggestedIds : [])
+                .filter(id => typeof id === "string" && candidateIds.has(id))
+        )].slice(0, 2);
+
+        if (selectedIds.length === 0) {
+            return res.status(200).json({ success: true, outfit: [] });
+        }
+
+        const outfitProducts = await Product.find({
+            _id: { $in: selectedIds },
+            isDraft: { $ne: true },
+        });
+        const outfitById = new Map(outfitProducts.map(p => [p._id.toString(), p]));
+        const orderedOutfit = selectedIds
+            .map(id => outfitById.get(id))
+            .filter(Boolean);
 
         res.status(200).json({
             success: true,
-            outfit: outfitProducts
+            outfit: orderedOutfit
         });
     } catch (error) {
         console.error("Style Bundler Error:", error);

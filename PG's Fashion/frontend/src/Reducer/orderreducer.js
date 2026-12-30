@@ -214,11 +214,12 @@ export const update_qty_bag_reducer = (state = {updatebag:{}}, action) =>{
 
 export const delete_bag_reducer = (state = {deletebag:{}}, action) =>{
     switch (action.type) {
-        case SUCCESS_DELETE_BAG:
+        case REQUEST_DELETE_BAG:
             return {
                 loading: true,
+                deletebag: false,
             };
-        case REQUEST_DELETE_BAG:
+        case SUCCESS_DELETE_BAG:
             return {
                 loading: false,
                 deletebag:action.payload,
@@ -240,11 +241,12 @@ export const delete_bag_reducer = (state = {deletebag:{}}, action) =>{
 
 export const delete_wish_reducer = (state = {deletewish:{}}, action) =>{
     switch (action.type) {
-        case SUCCESS_DELETE_WISH:
+        case REQUEST_DELETE_WISH:
             return {
                 loading: true,
+                deletewish: false,
             };
-        case REQUEST_DELETE_WISH:
+        case SUCCESS_DELETE_WISH:
             return {
                 loading: false,
                 deletewish:action.payload,

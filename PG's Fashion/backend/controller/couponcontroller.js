@@ -17,13 +17,22 @@ exports.seedCoupons = A(async (req, res, next) => {
 exports.applyCoupon = A(async (req, res, next) => {
     const { code, cartTotal } = req.body;
 
+    if (!code || typeof code !== "string") {
+        return next(new Errorhandler("Coupon code is required", 400));
+    }
+
+    const total = Number(cartTotal);
+    if (!Number.isFinite(total) || total < 0) {
+        return next(new Errorhandler("Invalid cart total", 400));
+    }
+
     const coupon = await Coupon.findOne({ code: code.toUpperCase(), isActive: true });
 
     if (!coupon) {
         return next(new Errorhandler("Invalid or expired coupon code", 400));
     }
 
-    if (cartTotal < coupon.minOrderAmount) {
+    if (total < coupon.minOrderAmount) {
         return next(new Errorhandler(`Minimum order amount of ₹${coupon.minOrderAmount} required for this coupon`, 400));
     }
 
@@ -31,11 +40,11 @@ exports.applyCoupon = A(async (req, res, next) => {
     if (coupon.discountType === 'fixed') {
         discountAmount = coupon.discountValue;
     } else if (coupon.discountType === 'percentage') {
-        discountAmount = (cartTotal * coupon.discountValue) / 100;
+        discountAmount = (total * coupon.discountValue) / 100;
     }
 
     // Ensure discount doesn't exceed cart total
-    discountAmount = Math.min(discountAmount, cartTotal);
+    discountAmount = Math.min(discountAmount, total);
 
     res.status(200).json({
         success: true,

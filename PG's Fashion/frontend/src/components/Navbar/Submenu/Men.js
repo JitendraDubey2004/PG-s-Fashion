@@ -29,26 +29,26 @@ const Men = ({show, CMenu, parentCallback}) => {
             <div className=" h-[418px]">
               <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Topwear</h1>
               {Topwear.map((data) =>
-                <Link to="/products"><li className='litext list-none py-0.5 font-thin hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
+                <Link to={`/products?keyword=${encodeURIComponent(data.title)}`}><li className='litext list-none py-0.5 font-thin hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
               )}
 
               <hr className='py-1' />
               <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Indian&nbsp;&&nbsp;Festive&nbsp;Wear</h1>
               {indian_festive.map((data) =>
-                <Link to="/products"><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
+                <Link to={`/products?keyword=${encodeURIComponent(data.title)}`}><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
               )}
             </div>
             <div className=" h-[418px] ">
               <h1 className='text-[#ee5f73] text-sm  font-semibold py-1'>Bottomwear</h1>
               {bottomwear.map((data) =>
-                <Link to="/products"><li className='litext list-none py-0.5  hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
+                <Link to={`/products?keyword=${encodeURIComponent(data.title)}`}><li className='litext list-none py-0.5  hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
               )}
 
               <hr className='py-1' />
 
               <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Innerwear&nbsp;&&nbsp;Sleepwear</h1>
               {Innerwear_Sleepwear.map((data) =>
-                <Link to="/products"><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
+                <Link to={`/products?keyword=${encodeURIComponent(data.title)}`}><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
               )}
               <hr className='py-1' />
               <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Plus&nbsp;Size</h1>
@@ -58,7 +58,7 @@ const Men = ({show, CMenu, parentCallback}) => {
             <div className=" h-[418px] ">
               <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Footwear</h1>
               {Footwear.map((data) =>
-                <Link to="/products"><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
+                <Link to={`/products?keyword=${encodeURIComponent(data.title)}`}><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
               )}
               <hr className='py-1' />
               <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Personal&nbsp;Care&nbsp;&&nbsp;Grooming</h1>
@@ -70,19 +70,19 @@ const Men = ({show, CMenu, parentCallback}) => {
             <div className=" h-[418px] ">
             <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Sports&nbsp;&&nbsp;Active&nbsp;Wear</h1>
               {Sports_Active_Wear.map((data) =>
-                <Link to="/products"><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
+                <Link to={`/products?keyword=${encodeURIComponent(data.title)}`}><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
               )}
               <hr className='py-1' />
               <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Gadgets</h1>
               {Gadgets.map((data) =>
-                <Link to="/products"><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
+                <Link to={`/products?keyword=${encodeURIComponent(data.title)}`}><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
               )}
 
             </div>
             <div className=" h-[418px] ">
             <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Fashion&nbsp;Accessories</h1>
               {Fashion_Accessories.map((data) =>
-                <Link to="/products"><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
+                <Link to={`/products?keyword=${encodeURIComponent(data.title)}`}><li className='litext list-none py-0.5 hover:font-semibold'onClick={()=> parentCallback('hidden', false)}>{data.title}</li></Link>
               )}
               <hr className='py-1' />
               <h1 className='text-[#ee5f73] text-sm font-semibold py-1'>Bags&nbsp;&&nbsp;Backpacks</h1>

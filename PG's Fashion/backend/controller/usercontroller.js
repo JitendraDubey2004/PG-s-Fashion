@@ -22,7 +22,7 @@ exports.registermobile = A(async (req, res, next) => {
 
   let otp = Math.floor((1 + Math.random()) * 90000)
 
-  let options = { authorization: process.env.YOUR_API_KEY, message: `This Website is made by Vikas Verma Thank You to use my Website Your OTP: is ${otp}`, numbers: [phonenumber] }
+  let options = { authorization: process.env.YOUR_API_KEY, message: `PG's Fashion OTP: ${otp}. Jitendra Dubey & PG's Fashion team`, numbers: [phonenumber] }
  
   sendMessage(options).then(response => {
   
@@ -53,11 +53,9 @@ exports.registermobile = A(async (req, res, next) => {
 })
 
 exports.getuser = A(async(req, res, next)=>{
-      const user = await User.findOne({"phonenumber": req.params.id})
-      
       res.status(200).json({
         success:true,
-        user
+        user: req.user
       })
 })
 
@@ -94,7 +92,7 @@ exports.resendotp = A(async (req, res, next)=>{
   const user = await User.findOne({"phonenumber": req.params.id})
   let otp = Math.floor((1 + Math.random()) * 90000)
   console.log(user, otp)
-  let options = { authorization: process.env.YOUR_API_KEY, message: `This website is made my Vikas Verma Thank You to use my Website Your OTP: is ${otp}`, numbers: [req.params.id] }
+  let options = { authorization: process.env.YOUR_API_KEY, message: `PG's Fashion OTP: ${otp}. Jitendra Dubey & PG's Fashion team`, numbers: [req.params.id] }
 
   sendMessage(options).then(response => {
     if (response.return === true) {
@@ -137,8 +135,11 @@ exports.updateuser =A( async(req,res,next)=>{
 exports.updateuserdetails =A( async(req,res,next)=>{
   console.log(req.body)
 const {name, pincode, address1, address2, citystate, phonenumber} = req.body
+  if (req.params.id !== req.user._id.toString()) {
+    return next(new Errorhandler("Not allowed to update this account", 403));
+  }
   
-  const user = await User.updateOne({_id: req.params.id}, 
+  await User.updateOne({_id: req.user._id},
     {
       name,
       phonenumber,

@@ -1,7 +1,7 @@
 import React,{Fragment} from 'react'
 import { useTransition, animated } from 'react-spring'
-import studio from '../../images/studio-logo-new.svg'
-import img from '../../images/sudio-nav-banner.png'
+import { FiArrowUpRight, FiCamera } from 'react-icons/fi'
+import { Link } from 'react-router-dom'
 
 
 const Studio = ({show, CMenu, parentCallback}) => {
@@ -13,29 +13,34 @@ const Studio = ({show, CMenu, parentCallback}) => {
     delay: 300,
     
   })
-  let H = window.innerHeight - 80
-    
   return (
    <Fragment>
-       <div className={`w-[100%] h-screen bg-[#64646435] sticky top-0  ${CMenu} z-10 font1`}>
+       <div className={`studio-menu-overlay ${CMenu}`}>
        { transitions((styles, item) => item && <animated.div style={styles}>
-        <div className={`container max-w-[40%] w-[40%] mx-auto h-[480px] ${CMenu}  Mmenu bg-white `}
+        <section className='studio-menu-panel Mmenu'
           onMouseEnter={() => parentCallback('block', true)} onMouseLeave={() => parentCallback('hidden', false)}
         >
-          <div className='px-8 py-8 '>
-            <div className=' w-full'>
-                <img src={studio} alt="studio" className='mx-auto ' />
-                <h1 className='mx-auto font1 text-center '>Your daily inspiration for everything fashion</h1>
-                <br />
-                <img src={img} alt="banner" className='mx-auto' />
-                <br />
-                <button className=' font1 font-light border-[1px] ml-[33.33%] px-3 py-2 border-[#d4d5d8] '>EXPLORE&nbsp;STUDIO&nbsp;> </button>
-            </div>
-           
-
+          <div className='studio-menu-panel__heading'>
+            <p className='studio-menu-panel__eyebrow'>PG'S FASHION STUDIO</p>
+            <h2>Find a look that feels like you.</h2>
+            <p>Explore fresh ideas, thoughtful details, and pieces to make your own.</p>
           </div>
-
-        </div>
+          <div className='studio-menu-panel__tiles'>
+            <Link to='/products' className='studio-menu-tile studio-menu-tile--pink'>
+              <span>THE STYLE EDIT</span>
+              <strong>Everyday<br />favorites</strong>
+              <FiArrowUpRight aria-hidden='true' />
+            </Link>
+            <Link to='/visual-search' className='studio-menu-tile studio-menu-tile--mint'>
+              <span>FIND YOUR MATCH</span>
+              <strong>Search with<br />a photo</strong>
+              <FiCamera aria-hidden='true' />
+            </Link>
+          </div>
+          <Link to='/products' className='studio-menu-panel__link'>
+            Explore the collection <FiArrowUpRight aria-hidden='true' />
+          </Link>
+        </section>
         </animated.div>
       )}
       </div>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 100" role="img" aria-labelledby="title">
+  <title id="title">PG's Fashion</title>
+  <defs>
+    <linearGradient id="brand" x1="0" x2="1">
+      <stop offset="0" stop-color="#ff3f6c"/>
+      <stop offset="1" stop-color="#0db7af"/>
+    </linearGradient>
+  </defs>
+  <text
+    x="180"
+    y="70"
+    text-anchor="middle"
+    font-family="'Brush Script MT', 'Segoe Script', cursive"
+    font-size="64"
+    font-weight="700"
+    fill="url(#brand)"
+  >PG&apos;s Fashion</text>
+</svg>

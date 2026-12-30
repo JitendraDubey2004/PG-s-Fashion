@@ -9,7 +9,7 @@ const Bag = new mongoose.Schema({
     orderItems: [{
         product:{
             type:mongoose.ObjectId,
-            ref:"myntraproduct",
+            ref:"Product",
             
             required:true,
         },

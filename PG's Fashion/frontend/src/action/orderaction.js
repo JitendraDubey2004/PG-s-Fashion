@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { getApiErrorMessage } from './apiError'
 import {
     REQUEST_CREATE_WISHLIST,
     SUCCESS_CREATE_WISHLIST,
@@ -38,7 +39,7 @@ export const myOrders = (userId) => async (dispatch) => {
     } catch (error) {
         dispatch({
             type: FAIL_MY_ORDERS,
-            payload: error.response.data.message,
+            payload: getApiErrorMessage(error),
         });
     }
 };
@@ -55,16 +56,17 @@ export const createOrder = (order) => async (dispatch) => {
         const { data } = await axios.post("/api/v1/create_order", order, config);
 
         dispatch({ type: SUCCESS_CREATE_ORDER, payload: data });
+        return true;
     } catch (error) {
         dispatch({
             type: FAIL_CREATE_ORDER,
-            payload: error.response.data.message,
+            payload: getApiErrorMessage(error),
         });
+        return false;
     }
 };
 
 export const createwishlist = (option) => async (dispatch) => {
-    console.log(option)
     try {
 
         dispatch({ type: REQUEST_CREATE_WISHLIST })
@@ -73,10 +75,12 @@ export const createwishlist = (option) => async (dispatch) => {
         const { data } = await axios.post(`/api/v1/create_wishlist`, option, config)
 
         dispatch({ type: SUCCESS_CREATE_WISHLIST, payload: data.success,})
+        return true;
 
     } catch (error) {
 
-        dispatch({ type: FAIL_CREATE_WISHLIST, payload: error.response.data.message })
+        dispatch({ type: FAIL_CREATE_WISHLIST, payload: getApiErrorMessage(error) })
+        return false;
 
     }
 }
@@ -88,12 +92,11 @@ export const getwishlist = (userid) => async (dispatch) => {
         const { data } = await axios.get(`/api/v1/get_wishlist/${userid}`)
         dispatch({ type: SUCCESS_GET_WISHLIST, payload: data.wishlist,})
     } catch (error) {
-        dispatch({ type: FAIL_GET_WISHLIST, payload: error.response.data.message })
+        dispatch({ type: FAIL_GET_WISHLIST, payload: getApiErrorMessage(error) })
     }
 }
 
 export const createbag = (option) => async (dispatch) => {
-    console.log(option)
     try {
 
         dispatch({ type: REQUEST_CREATE_BAG })
@@ -102,10 +105,12 @@ export const createbag = (option) => async (dispatch) => {
         const { data } = await axios.post(`/api/v1/create_bag`, option, config)
 
         dispatch({ type: SUCCESS_CREATE_BAG, payload: data.success,})
+        return true;
 
     } catch (error) {
 
-        dispatch({ type: FAIL_CREATE_BAG, payload: error.response.data.message })
+        dispatch({ type: FAIL_CREATE_BAG, payload: getApiErrorMessage(error) })
+        return false;
 
     }
 }
@@ -117,7 +122,7 @@ export const getbag = (userid) => async (dispatch) => {
         const { data } = await axios.get(`/api/v1/bag/${userid}`)
         dispatch({ type: SUCCESS_GET_BAG, payload: data.bag,})
     } catch (error) {
-        dispatch({ type: FAIL_GET_BAG, payload: error.response.data.message })
+        dispatch({ type: FAIL_GET_BAG, payload: getApiErrorMessage(error) })
     }
 }
 
@@ -128,32 +133,36 @@ export const getqtyupdate = (qtydata) => async (dispatch) => {
         const config = { headers: { "Content-Type": "application/json" } }
         const { data } = await axios.put(`/api/v1/update_bag`,qtydata, config )
         dispatch({ type: SUCCESS_UPDATE_QTY_BAG, payload: data.success,})
+        return true;
     } catch (error) {
-        dispatch({ type: FAIL_UPDATE_QTY_BAG, payload: error.response.data.message })
+        dispatch({ type: FAIL_UPDATE_QTY_BAG, payload: getApiErrorMessage(error) })
+        return false;
     }
 }
 
 export const deletebag = (fdata) => async (dispatch) => {
 
     try {
-        dispatch({ type: SUCCESS_DELETE_BAG })
+        dispatch({ type: REQUEST_DELETE_BAG })
         const config = { headers: { "Content-Type": "application/json" } }
         const { data } = await axios.put(`/api/v1/delete_bag`,fdata, config )
-        dispatch({ type: REQUEST_DELETE_BAG, payload: data.success,})
+        dispatch({ type: SUCCESS_DELETE_BAG, payload: data.success,})
+        return Boolean(data.success);
     } catch (error) {
-        dispatch({ type: FAIL_DELETE_BAG, payload: error.response.data.message })
+        dispatch({ type: FAIL_DELETE_BAG, payload: getApiErrorMessage(error) })
+        return false;
     }
 }
 
 export const deletewish = (fdata) => async (dispatch) => {
 
     try {
-        dispatch({ type: SUCCESS_DELETE_WISH })
+        dispatch({ type: REQUEST_DELETE_WISH })
         const config = { headers: { "Content-Type": "application/json" } }
         const { data } = await axios.put(`/api/v1/delete_wish`,fdata, config )
-        dispatch({ type: REQUEST_DELETE_WISH, payload: data.success,})
+        dispatch({ type: SUCCESS_DELETE_WISH, payload: data.success,})
     } catch (error) {
-        dispatch({ type: FAIL_DELETE_WISH, payload: error.response.data.message })
+        dispatch({ type: FAIL_DELETE_WISH, payload: getApiErrorMessage(error) })
     }
 }
 

@@ -3,7 +3,7 @@
 }
 
 
-@media screen and (max-device-width: 1023px) { 
+@media screen and (max-width: 1023px) {
     .MNavbar{
         display: block!important;
     }

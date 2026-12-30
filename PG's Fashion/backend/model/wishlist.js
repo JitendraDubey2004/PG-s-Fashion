@@ -10,7 +10,7 @@ const wishlist = new mongoose.Schema({
     {
         product:{
         type:mongoose.ObjectId,
-        ref:"myntraproduct",
+        ref:"Product",
         required:true}
     }
     ],

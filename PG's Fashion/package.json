@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
+    "@google/genai": "^3.12.0",
     "body-parser": "^1.19.2",
     "cookie-parser": "^1.4.6",
     "dotenv": "^16.0.0",
@@ -10,6 +10,7 @@
     "jsonwebtoken": "^8.5.1",
     "mongoose": "^6.2.4",
     "multer": "^2.1.1",
+    "nodemailer": "^6.10.1",
     "nodemon": "^2.0.16",
     "path-browserify": "^1.0.1",
     "razorpay": "^2.8.1",
@@ -18,13 +19,16 @@
   },
   "name": "pgs-fashion",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
   "main": "backend/services.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node backend/services.js",
     "dev": "nodemon backend/services.js"
   },
-  "author": "Vikas Verma",
-  "license": "ISC",
+  "author": "Jitendra Dubey & PG's Fashion team",
+  "license": "UNLICENSED",
   "description": "E-commerce website"
 }

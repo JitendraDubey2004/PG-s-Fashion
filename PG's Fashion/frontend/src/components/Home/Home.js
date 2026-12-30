@@ -1,17 +1,12 @@
-import React, { Fragment, CSSProperties, useState, useEffect } from 'react'
+import React, { Fragment, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Carousel } from 'react-responsive-carousel'
 import { useSelector } from 'react-redux'
+import { FiArrowUpRight, FiCamera } from 'react-icons/fi'
 import './home.css'
-import b1 from '../images/banner1.webp'
-import b2 from '../images/banner2.webp'
-import b3 from '../images/banner3.jpg'
-import b4 from '../images/banner4.jpg'
-import b5 from '../images/banner5.jpg'
-import b6 from '../images/banner6.webp'
-import b7 from '../images/banner.7.webp'
-import b8 from '../images/banner8.webp'
-import b9 from '../images/banner9.webp'
+import heroSport from '../images/banner3.jpg'
+import heroEthnic from '../images/banner6.webp'
+import heroEveryday from '../images/banner8.webp'
 import d1 from '../images/d1.webp'
 import d2 from '../images/d2.webp'
 import d3 from '../images/d3.webp'
@@ -271,11 +266,29 @@ import mc8 from '../images/mc8.webp'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import Footer from '../Footer/Footer'
 
+const modelSlides = [
+  {
+    src: heroEthnic,
+    topLabel: 'THE ETHNIC EDIT',
+    bottomLabel: 'COLOR YOUR DAY',
+  },
+  {
+    src: heroEveryday,
+    topLabel: 'EVERYDAY STYLE',
+    bottomLabel: 'OWN YOUR LOOK',
+  },
+  {
+    src: heroSport,
+    topLabel: 'ACTIVE STYLE',
+    bottomLabel: 'READY TO MOVE',
+  },
+]
 
 const Home = () => {
 
   const { isAuthentication } = useSelector(state => state.user);
   const [recommendations, setRecommendations] = useState([]);
+  const [activeModelSlide, setActiveModelSlide] = useState(0);
 
   useEffect(() => {
     if (isAuthentication) {
@@ -288,7 +301,7 @@ const Home = () => {
     }
   }, [isAuthentication]);
 
-  const indicatorStyles: CSSProperties = {
+  const indicatorStyles = {
     background: '#CFCECD',
     width: 7,
     height: 7,
@@ -326,75 +339,74 @@ const Home = () => {
   }
 
   useEffect(() => {
-    document.documentElement.scrollTo = 0;
+    window.scrollTo(0, 0);
   }, []);
+
+  const hero = (
+    <section className='home-hero' aria-labelledby='home-hero-title'>
+      <div className='home-hero__backdrops' aria-hidden='true'>
+        <Carousel
+          className='home-hero__background-carousel'
+          showThumbs={false}
+          showStatus={false}
+          showArrows={false}
+          showIndicators={false}
+          autoPlay
+          interval={3800}
+          transitionTime={900}
+          infiniteLoop
+          stopOnHover
+          swipeable
+          emulateTouch
+          onChange={setActiveModelSlide}
+        >
+          {modelSlides.map((slide) => (
+            <div className='home-hero__background-slide' key={slide.src}>
+              <LazyLoadImage src={slide.src} alt='' />
+            </div>
+          ))}
+        </Carousel>
+        <div className='home-hero__backdrop-shade' />
+      </div>
+      <div className='home-hero__content'>
+        <p className='home-hero__eyebrow'><span /> THE PG'S FASHION EDIT</p>
+        <h1 id='home-hero-title'>Style that feels<br /><em>like you.</em></h1>
+        <p className='home-hero__description'>
+          Find the pieces that make every day your own. A little color, a little confidence, all you.
+        </p>
+        <div className='home-hero__actions'>
+          <Link to='/products' className='home-hero__button'>
+            Explore the collection <FiArrowUpRight aria-hidden='true' />
+          </Link>
+          <Link to='/visual-search' className='home-hero__secondary'>
+            <FiCamera aria-hidden='true' /> Search by photo
+          </Link>
+        </div>
+        <div className='home-hero__note'>
+          <span className='home-hero__note-dot' />
+          A fresh edit for wherever you’re headed
+        </div>
+      </div>
+      <div className='home-hero__art' aria-hidden='true'>
+        <div className='home-hero__orbit home-hero__orbit--one' />
+        <div className='home-hero__orbit home-hero__orbit--two' />
+        <span className='home-hero__floating home-hero__floating--top'>
+          {modelSlides[activeModelSlide].topLabel}
+        </span>
+        <span className='home-hero__floating home-hero__floating--bottom'>
+          {modelSlides[activeModelSlide].bottomLabel}
+        </span>
+      </div>
+    </section>
+  );
+
   return (
     <Fragment>
       {
-        window.screen.width > 1024 ?
+        window.innerWidth > 1024 ?
 
           <Fragment>
-            <div className='mt-8 w-[100vw]'>
-              <Carousel showThumbs={false} showStatus={false} showArrows={false} showIndicators={true} autoPlay={6000} infiniteLoop={true} renderIndicator={(onClickHandler, isSelected, index, label) => indicator(onClickHandler, isSelected, index, label)}>
-                <div>
-
-                  <Link to='/products'><LazyLoadImage effect='blur' src={b1} width='100%' className='min-h-[320px]' alt='Banner_Image' /></Link>
-                  <div className='h-[50px]'>
-
-                  </div>
-
-
-                </div>
-                <div>
-                  <Link to='/products'><LazyLoadImage effect='blur' src={b2} width='100%' className='min-h-[320px]' alt='Banner_Image' /></Link>
-                  <div className='h-[50px]'>
-
-                  </div>
-                </div>
-                <div>
-                  <Link to='/products'><LazyLoadImage effect='blur' src={b3} width='100%' className='min-h-[320px]' alt='Banner_Image' /><br /></Link>
-                  <div className='h-[50px]'>
-
-                  </div>
-                </div>
-                <div>
-                  <Link to='/products'><LazyLoadImage effect='blur' src={b4} width='100%' className='min-h-[320px]' alt='Banner_Image' /></Link>
-                  <div className='h-[50px]'>
-
-                  </div>
-                </div>
-                <div>
-                  <Link to='/products'><LazyLoadImage effect='blur' src={b5} width='100%' className='min-h-[320px]' alt='Banner_Image' /></Link>
-                  <div className='h-[50px]'>
-
-                  </div>
-                </div>
-                <div>
-                  <Link to='/products'><LazyLoadImage effect='blur' src={b6} width='100%' className='min-h-[320px]' alt='Banner_Image' /></Link>
-                  <div className='h-[50px]'>
-
-                  </div>
-                </div>
-                <div>
-                  <Link to='/products'><LazyLoadImage effect='blur' src={b7} width='100%' className='min-h-[320px]' alt='Banner_Image' /></Link>
-                  <div className='h-[50px]'>
-
-                  </div>
-                </div>
-                <div>
-                  <Link to='/products'><LazyLoadImage effect='blur' src={b8} width='100%' className='min-h-[320px]' alt='Banner_Image' /></Link>
-                  <div className='h-[50px]'>
-
-                  </div>
-                </div>
-                <div>
-                  <Link to='/products'><LazyLoadImage effect='blur' src={b9} width='100%' className='min-h-[320px]' alt='Banner_Image' /></Link>
-                  <div className='h-[50px]'>
-
-                  </div>
-                </div>
-              </Carousel>
-            </div>
+            {hero}
             
             {recommendations.length > 0 && (
               <div className='my-8 bg-gradient-to-r from-purple-50 to-pink-50 py-8'>
@@ -794,6 +806,8 @@ const Home = () => {
           :
 
           <Fragment>
+
+            {hero}
 
             <div className='bg-white '>
               <ul className='flex overflow-x-scroll '>

@@ -1,6 +1,5 @@
 import React, { Fragment, useState, useCallback, useEffect } from 'react'
 import './Navbar.css'
-import pgsfashion from '../images/myntra.svg'
 import { FaRegUser, FaMoon, FaSun } from 'react-icons/fa'
 import { BsHeart, BsHandbag, BsCamera } from 'react-icons/bs'
 import Search from './Search.js'
@@ -83,53 +82,57 @@ const Navbar = ({user}) => {
 
   return (
     <Fragment>
-      <div className="container sticky top-0 2xl:w-[100%] xl:w-[100%] lg:w-[100%] mx-auto max-w-[100%] h-[80px] bg-[#fff] contenthide z-10 ">
-        <div className='2xl:grid xl:grid grid-cols-2 lg:flex h-full mx-6  '>
+      <div className="desktop-navbar contenthide">
+        <div className='desktop-navbar__inner'>
 
-          <ul className=' h-full flex font1 font-semibold text-base md:text-[14px] text-[#282c3f] tracking-[.3px] uppercase'>
-            <Link className='w-max px-3 flex items-stretch' to="/">
-            <li className='w-max flex items-stretch'  >
-              <img src={pgsfashion} alt="PG's Fashion Logo" className='w-14' />
+          <ul className='desktop-navbar__links font1 font-semibold text-base md:text-[14px] text-[#282c3f] tracking-[.3px] uppercase'>
+            <Link className='desktop-navbar__brand' to="/">
+            <li className='w-max flex items-stretch'>
+              <img
+                src={`${process.env.PUBLIC_URL}/pgs-fashion-logo.svg`}
+                alt="PG's Fashion"
+                className='w-36 h-auto max-h-14 object-contain'
+              />
             </li>
             </Link>
-            <Link className='w-max px-3 flex items-stretch' to="/">
-            <li className='w-max flex  justify-center items-center border-4 border-transparent cborder1'
+            <Link className='desktop-navbar__category-link' to="/">
+            <li className='desktop-navbar__category w-max flex justify-center items-center border-4 border-transparent cborder1'
               onMouseEnter={() => (setMenu1('block'), setShow1(true))} onMouseLeave={() => (setMenu1('hidden'), setShow1(false))}
             >
               <h1 className='px-3 ' >MEN</h1>
             </li>
             </Link>
-            <li className='w-max flex justify-center items-center border-4 border-transparent cborder2 '
+            <li className='desktop-navbar__category w-max flex justify-center items-center border-4 border-transparent cborder2 '
               onMouseEnter={() => (setMenu2('block'), setShow2(true))} onMouseLeave={() => (setMenu2('hidden'), setShow2(false))}
             >
 
               <h1 className='px-3'>WOMEN</h1>
             </li>
-            <li className='w-max flex justify-center items-center border-4 border-transparent cborder3'
+            <li className='desktop-navbar__category w-max flex justify-center items-center border-4 border-transparent cborder3'
               onMouseEnter={() => (setMenu3('block'), setShow3(true))} onMouseLeave={() => (setMenu3('hidden'), setShow3(false))}
             >
               <h1 className='px-3'>KIDS</h1>
             </li>
-            <li className='w-46 flex justify-center items-center border-4 border-transparent cborder4'
+            <li className='desktop-navbar__category w-46 flex justify-center items-center border-4 border-transparent cborder4'
               onMouseEnter={() => (setMenu4('block'), setShow4(true))} onMouseLeave={() => (setMenu4('hidden'), setShow4(false))}
             >
               <h1 className='px-3'>HOME&nbsp;&&nbsp;LIVING</h1>
             </li>
-            <li className='w-max flex justify-center items-center border-4 border-transparent cborder5'
+            <li className='desktop-navbar__category w-max flex justify-center items-center border-4 border-transparent cborder5'
               onMouseEnter={() => (setMenu5('block'), setShow5(true))} onMouseLeave={() => (setMenu5('hidden'), setShow5(false))}
             >
               <h1 className='px-3'>BEAUTY</h1>
             </li>
-            <li className='w-max flex justify-center items-center border-4 border-transparent cborder6'
+            <li className='desktop-navbar__category w-max flex justify-center items-center border-4 border-transparent cborder6'
               onMouseEnter={() => (setMenu6('block'), setShow6(true))} onMouseLeave={() => (setMenu6('hidden'), setShow6(false))}
             >
               <h1 className='px-3 relative'>STUDIO<span className='text-[#fb56c1] text-[10px] absolute -top-1/2'>new</span></h1>
             </li>
           </ul>
 
-          <div className=' h-full justify-center items-center '>
-            <ul className='flex float-right  h-full  text-[#282c3f] tracking-[.3px] sent'>
-              <li className='mr-6'>
+          <div className='desktop-navbar__tools'>
+            <ul className='desktop-navbar__tool-list text-[#282c3f] tracking-[.3px] sent'>
+              <li className='desktop-navbar__search'>
                 <Search />
               </li>
               <li className='w-max flex justify-center items-center font1 font-semibold capitalize no-underline text-sm border-4 border-transparent mr-4'>

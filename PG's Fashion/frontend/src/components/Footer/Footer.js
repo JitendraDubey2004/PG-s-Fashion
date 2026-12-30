@@ -1,164 +1,68 @@
-import React,{Fragment} from 'react'
-import g1 from '../images/googleplay.png'
-import g2 from '../images/appleplay.png'
-import g3 from '../images/original.png'
-import g4 from '../images/return.png'
-import {AiFillFacebook, AiFillYoutube} from 'react-icons/ai'
-import {ImTwitter, ImInstagram} from 'react-icons/im'
+import React from 'react'
+import { Link } from 'react-router-dom'
 
-const Footer = () => {
-  return (
-    <Fragment>
-    {
-      window.screen.width > 1024 ?
+const shopLinks = [
+  ['Men', 'Men'],
+  ['Women', 'Women'],
+  ['Kids', 'Kids'],
+  ['Home & Living', 'Home'],
+  ['Beauty', 'Beauty'],
+]
 
-      <Fragment>
-      <div className='w-10/12 mx-auto grid grid-cols-12 mt-12 font1'>
-       <div className="col-span-2">
-         <h1 className=' text-sm font-semibold '>ONLINE&nbsp;SHOPPING</h1>
-         <ul className=' text-sm text-slate-500 pt-6'>
-           <li>Men</li>
-           <li>Women</li>
-           <li>Kids</li>
-           <li>Home & Living</li>
-           <li>Beauty</li>
-           <li>Gift Cards</li>
-           <li>PG's Fashion Insider</li>
-         </ul>
-       </div>
+const helpLinks = [
+  ['Contact Us', '/help/contact'],
+  ['FAQ', '/help/faq'],
+  ['Terms & Conditions', '/help/terms'],
+  ['Track Orders', '/my_orders'],
+  ['Shipping', '/help/shipping'],
+  ['Cancellations', '/help/cancellations'],
+  ['Returns', '/help/returns'],
+  ['Privacy Policy', '/help/privacy'],
+  ["About PG's Fashion", '/help/about'],
+]
 
-       <div className="col-span-2">
-       <h1 className='text-sm font-semibold col-span-2'>USEFUL LINKS</h1>
-       <ul className='text-sm text-slate-500 pt-6'>
-         <li className="">Contact Us</li>
-         <li className="">FAQ</li>
-         <li className="">T&C</li>
-         <li className="">Terms Of Use</li>
-         <li className="">Track Orders</li>
-         <li className="">Shipping</li>
-         <li className="">Cancellation</li>
-         <li className="">Returns</li>
-         <li className="">Whitehat</li>
-         <li className="">Blog</li>
-         <li className="">Careers</li>
-         <li className="">Privacy Policy</li>
-         <li className="">Site Map</li>
-         <li className="">Corporate Information</li>
-         </ul>
-       </div>
+const Footer = () => (
+  <footer className='mx-auto mt-12 w-10/12 pb-8 font1 text-slate-600'>
+    <div className='grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4'>
+      <section>
+        <h2 className='text-sm font-semibold text-slate-900'>ONLINE SHOPPING</h2>
+        <ul className='mt-4 space-y-2 text-sm'>
+          {shopLinks.map(([label, keyword]) => (
+            <li key={label}>
+              <Link className='hover:text-[#ff3f6c]' to={`/products?keyword=${encodeURIComponent(keyword)}`}>{label}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-       <div className="col-span-4">
-       <h1 className='text-sm font-semibold col-span-2'>EXPERIENCE PG'S FASHION APP ON MOBILE</h1>
-        <div className='grid grid-cols-2 gap-4 pt-6 w-[70%]'>
-          <img src={g1} alt="" />
-          <img src={g2} alt="" />
+      <section>
+        <h2 className='text-sm font-semibold text-slate-900'>HELP & INFORMATION</h2>
+        <ul className='mt-4 space-y-2 text-sm'>
+          {helpLinks.map(([label, to]) => (
+            <li key={label}><Link className='hover:text-[#ff3f6c]' to={to}>{label}</Link></li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 className='text-sm font-semibold text-slate-900'>PG'S FASHION</h2>
+        <p className='mt-4 text-sm leading-6'>Browse the collection, search by photo, or review your order history.</p>
+        <div className='mt-4 flex flex-col items-start gap-2 text-sm'>
+          <Link className='hover:text-[#ff3f6c]' to='/products'>Browse products</Link>
+          <Link className='hover:text-[#ff3f6c]' to='/visual-search'>Search by photo</Link>
+          <Link className='hover:text-[#ff3f6c]' to='/me'>Your account</Link>
         </div>
-        <h1 className='text-sm font-semibold col-span-2 mt-6'>KEEP IN TOUCH</h1>
-        <br />
-        <div className='flex'>
-        <span className='text-2xl text-[grey] mr-4'><AiFillFacebook/></span>
-        <span className='text-2xl text-[grey] mr-4'><ImTwitter/></span>
-        <span className='text-2xl text-[grey] mr-4'><AiFillYoutube/></span>
-        <span className='text-2xl text-[grey] mr-4'><ImInstagram/></span>
-        </div>
-       
-       </div>
-       <div className="col-span-4">
-            <div className='grid grid-cols-6 '>
-                  <div className="col-span-1"><img src={g3} alt="" className='w-14' /></div>
-                  <div className="col-span-5">
-                    
-                  <span className='font-semibold'>100% ORIGINAL</span>  guarantee <br />
-                  for all products at pgsfashion.com
-                    </div>
-            </div>
-            <br />
-            <div className='grid grid-cols-6 '>
-                  <div className="col-span-1"><img src={g4} alt="" className='w-12' /></div>
-                  <div className="col-span-5">
-                    
-                 <span className='font-semibold'>Return within 30days</span> of<br />
-                  receiving your order
-                    </div>
-            </div>
-       </div>
+      </section>
 
-      </div>
-      <div className='w-10/12 mx-auto font1 text-base text-slate-600'>
-        <h1 className='font-semibold text-black mb-4 mt-4 text-sm'>POPULAR SEARCHES</h1>
-        <h1>
-        Makeup | Dresses For Girls | T-Shirts | Sandals | Headphones | Babydolls | Blazers For Men | Handbags | Ladies Watches | Bags | Sport Shoes | Reebok Shoes | Puma Shoes | Boxers | Wallets | Tops | Earrings | Fastrack Watches | Kurtis | Nike | Smart Watches | Titan Watches | Designer Blouse | Gowns | Rings | Cricket Shoes | Forever 21 | Eye Makeup | Photo Frames | Punjabi Suits | Bikini | PG's Fashion Fashion Show | Lipstick | Saree | Watches | Dresses | Lehenga | Nike Shoes | Goggles | Bras | Suit | Chinos | Shoes | Adidas Shoes | Woodland Shoes | Jewellery | Designers Sarees
-        </h1>
-      </div>
-      <div className='relative w-10/12 mx-auto text-slate-600'>
-        <span className='absolute right-0'> © 2022 www.pgsfashion.com. All rights reserved.</span> 
-      </div>
-    </Fragment>
-
-    :
-
-    <Fragment>
-        <div className='w-10/12 mx-auto font1 mt-4'>
-       <div className="w-full">
-         <h1 className=' text-base font-semibold '>SHOP&nbsp;&nbsp;FOR</h1>
-         <ul className=' text-sm text-slate-500 pt-2 flex '>
-           <li className='mr-2'>Men</li>|
-           <li className='mr-2 ml-2'>Women</li>|
-           <li className='mr-2 ml-2'>Kids</li>|
-           <li className='mr-2 ml-2'>Home & Living</li>|
-           <li className='mr-2 ml-2'>Beauty</li>
-         </ul>
-       </div>
-
-       <div className="mt-4">
-       <h1 className='text-base font-semibold '>EXPERIENCE PG'S FASHION APP ON MOBILE</h1>
-        <div className='grid grid-cols-2 gap-4 pt-2 w-[80%]'>
-          <img src={g1} alt="" />
-          <img src={g2} alt="" />
-        </div>
-        <h1 className='text-base font-semibold mt-4'>KEEP IN TOUCH</h1>
-        
-        <div className='flex mt-2'>
-        <span className='text-3xl text-[grey] mr-4 '><AiFillFacebook/></span>
-        <span className='text-3xl text-[grey] mr-4 '><ImTwitter/></span>
-        <span className='text-3xl text-[grey] mr-4 '><AiFillYoutube/></span>
-        <span className='text-3xl text-[grey] mr-4 '><ImInstagram/></span>
-        </div>
-       
-       </div>
-
-       <div className="mt-4 w-full">
-       <h1 className='text-base font-semibold'>USEFUL LINKS</h1>
-       <div className='text-sm text-slate-500 pt-2 leading-7 w-[100%] overflow-clip'>
-         <a className="mr-2 leading-7">Contact Us</a>|
-         <a className="mr-2 leading-7 ml-2">FAQ</a>|
-         <a className="mr-2 leading-7 ml-2">T&C</a>|
-         <a className="mr-2 leading-7 ml-2">Terms Of Use</a>|
-         <a className="mr-2 leading-7 ml-2">Track Orders</a>|
-         <a className="mr-2 leading-7 ml-2">Shipping</a>|
-         <a className="mr-2 leading-7 ml-2">Cancellation</a>|
-         <a className="mr-2 leading-7 ml-2">Returns</a>|
-         <a className="mr-2 leading-7 ml-2">Whitehat</a>|
-         <a className="mr-2 leading-7 ml-2">Blog</a>|
-         <a className="mr-2 leading-7 ml-2">Careers</a>|
-         <a className="mr-2 leading-7 ml-2">Privacy Policy</a>|
-         <a className="mr-2 leading-7 ml-2">Site Map</a>|
-         <a className="mr-2 leading-7 ml-2">Corporate Information</a>
-         </div>
-       </div>
-
-       <div className='flex mx-auto text-slate-400 mt-4 mb-20'>
-        <div className=' text-xs float-left'> © 2022 www.pgsfashion.com All rights reserved</div>
-      </div>
-      </div>
-     
-    </Fragment>
-
-    }
-
-</Fragment>
-    
-  )
-}
+      <section>
+        <h2 className='text-sm font-semibold text-slate-900'>PRODUCT INFORMATION</h2>
+        <p className='mt-4 text-sm leading-6'>Product attributes and availability are shown on each product page. Confirm current order and delivery information before checkout.</p>
+      </section>
+    </div>
+    <div className='mt-8 border-t border-slate-200 pt-4 text-xs'>
+      © 2022-2026 Jitendra Dubey &amp; PG's Fashion team. All rights reserved.
+    </div>
+  </footer>
+)
 
 export default Footer

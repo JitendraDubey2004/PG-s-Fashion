@@ -17,40 +17,30 @@ const productmodel = new mongoose.Schema({
     size:{
         type:String
     },
-    bulletPoints:[
-        {
-            point:{
-                type:String
-            }
-        }
-    ],
+    bulletPoints: {
+        type: [{ point: { type: String } }],
+        default: [],
+    },
     productDetails:{
         type:String
     },
     material:{
         type:String
     },
-    specification:[
-        {
-            point:{
-                type:String
-        }
-        }
-    ],
+    specification: {
+        type: [{ point: { type: String } }],
+        default: [],
+    },
     category:{
         type:String
     },
     style_no:{
         type:String
     },
-    images:[
-        {
-            url:{
-                type:String
-            }
-        }
-           
-    ],
+    images: {
+        type: [{ url: { type: String } }],
+        default: [],
+    },
     createDate:{
         type:Date,
         default: Date.now
@@ -62,7 +52,19 @@ const productmodel = new mongoose.Schema({
         type:String
     },
     stock:{
-        type:Number
+        type:Number,
+        min:0,
+        validate: {
+            validator: Number.isSafeInteger,
+            message: 'Stock must be a whole number',
+        },
+    },
+    isDraft:{
+        type:Boolean,
+        default:false
+    },
+    imagekitFileId:{
+        type:String
     },
     ratings: {
         type: Number,
@@ -72,8 +74,8 @@ const productmodel = new mongoose.Schema({
         type: Number,
         default: 0
     },
-    reviews: [
-        {
+    reviews: {
+        type: [{
             user: {
                 type: mongoose.Schema.ObjectId,
                 ref: "MynUser",
@@ -91,11 +93,13 @@ const productmodel = new mongoose.Schema({
                 type: String,
                 required: true,
             }
-        }
-    ]
+        }],
+        default: [],
+    }
 
 })
 
 productmodel.index({title: 1})
+productmodel.index({imagekitFileId: 1}, {unique: true, sparse: true})
 
-module.exports = mongoose.model('myntraproduct', productmodel)
+module.exports = mongoose.model('Product', productmodel, 'myntraproducts')

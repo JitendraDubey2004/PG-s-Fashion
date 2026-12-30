@@ -1,5 +1,5 @@
 import React, { Fragment, useState, useEffect } from 'react'
-import {BsCloudLightningRainFill, BsShieldFillCheck} from 'react-icons/bs'
+import {BsShieldFillCheck} from 'react-icons/bs'
 import elementClass from 'element-class'
 import './bag.css'
 import {useSelector, useDispatch} from 'react-redux'
@@ -21,7 +21,6 @@ const Bag = () => {
     
     const [couponCode, setCouponCode] = useState('');
     const [state, setstate] = useState(false)
-    const [state1, setstate1] = useState(false)
     const [state2, setstate2] = useState(false)
     const Alert = useAlert()
     const redirect = useNavigate()
@@ -38,25 +37,12 @@ const Bag = () => {
     '5% Cashback upto Rs 150 on a minimum spend of Rs 1,500 with PayZapp. TCA',
 
 ];
-const [mrp, setmrp] = useState(0)
-const [sp, setsp] = useState(0)
-const [ds, setds] = useState(0)
-
-if (bagloading === false && state1 === false && bag !== null ) {
-    setstate1(true)
-    console.log(bag.orderItems.length)
-    let va = 0
-    let ss = 0
-    for (let i = 0; i < bag.orderItems.length; i++) {
-        va += bag.orderItems[i].product.mrp * bag.orderItems[i].qty
-       ss += bag.orderItems[i].product.sellingPrice * bag.orderItems[i].qty
-    }
-    setmrp(va)
-    setsp(ss)
-    let dd = va - ss
-    setds(dd)
-    
-}
+const bagItems = Array.isArray(bag?.orderItems)
+    ? bag.orderItems.filter((item) => item.product)
+    : []
+const mrp = bagItems.reduce((total, item) => total + (Number(item.product.mrp) || 0) * item.qty, 0)
+const sp = bagItems.reduce((total, item) => total + (Number(item.product.sellingPrice) || 0) * item.qty, 0)
+const ds = mrp - sp
 
 function addclass() {
     let allli = document.querySelectorAll(`.vis`)
@@ -68,31 +54,26 @@ function addclass() {
       }
 }
 
-const [qtyvalue,setQtyvalue] = useState(1)
-const [id,setid] = useState('')
+const [qtyValues, setQtyValues] = useState({})
 
-function updateqty(e) {
-    
-   if (e.keyCode == 13) {
-    const Data ={
-        id:id,
-        qty: Number(qtyvalue)
+async function updateqty(id, qty) {
+    const success = await dispatch(getqtyupdate({ id, qty: Number(qty) }))
+    if (!success) {
+        setQtyValues((current) => {
+            const next = { ...current }
+            delete next[id]
+            return next
+        })
+        Alert.error('Quantity could not be updated. Check the available stock and try again.')
+        return
     }
-    dispatch(getqtyupdate(Data))
-    dispatch(getbag(user._id))
-   
-   }
-    
-   
-}
 
-const [state3, setstate3] =useState(false)
-const {deletebag:baggggg} = useSelector(state=>state.deletebag)
-
-if (state3=== false && baggggg === true ) {
-    dispatch(getbag(user._id))
-    setstate1(false)
-    setstate3(true)
+    setQtyValues((current) => {
+        const next = { ...current }
+        delete next[id]
+        return next
+    })
+    await dispatch(getbag(user._id))
 }
 
 function place() {
@@ -100,16 +81,12 @@ function place() {
 }
 
 
-function delbag(user, product) {
-    console.log(user)
-    const option = {
-        product: product,
-        user:user
+async function delbag(product) {
+    if (await dispatch(deletebag({ product }))) {
+        await dispatch(getbag(user._id))
+    } else {
+        Alert.error('The item could not be removed. Please try again.')
     }
-    
-    dispatch(deletebag(option))
-    setstate3(false)
-    
 }
 
 const handleApplyCoupon = () => {
@@ -151,7 +128,7 @@ const handleRemoveCoupon = () => {
         }
     }
     
-}, [dispatch, user, state,userloading,isAuthentication,Alert, redirect ]);
+}, [dispatch, user, state, state2, userloading, isAuthentication, couponError, Alert, redirect]);
 
     return (
         <Fragment>
@@ -162,7 +139,7 @@ const handleRemoveCoupon = () => {
 
             <Fragment>
             {
-                (bag !== null  && bag.orderItems.length > 0) ?
+                bagItems.length > 0 ?
                 <Fragment >
                 <div className='relative h-max border-[0.5px] border-b-slate-100 py-5 select-none'>
                     <div className='mx-auto text-[#696B79] w-max'>
@@ -197,11 +174,11 @@ const handleRemoveCoupon = () => {
         
                     <div className={`w-full mt-2  h-max  text-sm`}>
                         {
-                            bagloading === false && bag.orderItems.map((e)=>
+                            bagItems.map((e)=>
         
                             <div className='grid grid-cols-12 mt-2 border-[1px] border-slate-200 py-2 px-1 rounded-md 2xl:px-4 xl:px-4 lg:px-4'>
                             <div className="col-span-3 2xl:col-span-2 xl:col-span-2 lg:col-span-2 flex items-center">
-                              <Link to={`/products/${e.product._id}`}>  <img src={e.product.images[0].url} alt="" className='w-full min-h-[50px] '/></Link>
+                              <Link to={`/products/${e.product._id}`}>  <img src={e.product.images?.[0]?.url || ''} alt={e.product.title || 'Product'} className='w-full min-h-[50px] '/></Link>
                             </div>
                             <div className="col-span-8 px-2 2xl:col-span-8 xl:col-span-8 lg:col-span-8 relative">
                                 <h1 className='font1 font-bold'>{e.product.brand}</h1>
@@ -209,8 +186,15 @@ const handleRemoveCoupon = () => {
                                 <p className='text-xs text-[#94969f]'>Sold by: {e.product.brand}</p>
                                
                                 <p className='pl-3 font1 font-bold mt-2'> <span className=''>Size:</span>  {e.product.size}  <span className='ml-10'>Qty:</span> 
-                                <input type="number" name="quantity" id="quantity" min='1' max={e.product.stock} defaultValue={e.qty} 
-                                className='active:border-none w-max'onChange={(f)=>(setQtyvalue(f.target.value) ,setid(e._id))} onKeyUp={(e)=>updateqty(e)}  /> <span className='text-[8px] ml-[-5px]'>&#9660;</span> </p>
+                                <input type="number" name={`quantity-${e._id}`} min='1' max={e.product.stock} value={qtyValues[e._id] ?? e.qty}
+                                className='active:border-none w-max'
+                                onChange={(event) => setQtyValues((current) => ({ ...current, [e._id]: event.target.value }))}
+                                onBlur={(event) => {
+                                    if (Number(event.target.value) !== e.qty) updateqty(e._id, event.target.value)
+                                }}
+                                onKeyDown={(event) => {
+                                    if (event.key === 'Enter') event.currentTarget.blur()
+                                }} /> <span className='text-[8px] ml-[-5px]'>&#9660;</span> </p>
                                
                                 <p className='mt-2'> <span className="font1 font-bold">&#8377; {Math.round(e.product.sellingPrice)}</span><span className="ml-2 line-through text-slate-400">&#8377; {e.product.mrp}</span><span className="ml-2 text-[#f26a10]">&#8377; {-Math.round(e.product.mrp - e.product.sellingPrice)} OFF</span> </p>
                                 <p className='text-[10px] font-bold'>Not returnable</p>
@@ -221,7 +205,7 @@ const handleRemoveCoupon = () => {
                                 
                             </div>
                             <div className='col-span-1 relative 2xl:col-span-2 xl:col-span-2 lg:col-span-2'>
-                            <span className='absolute top-1 right-1 text-lg cursor-pointer' onClick={()=>delbag( user._id, e.product._id)} ><GrClose/></span>
+                            <span className='absolute top-1 right-1 text-lg cursor-pointer' onClick={()=>delbag(e.product._id)} ><GrClose/></span>
                             </div>
                         </div>
                             )
@@ -232,7 +216,7 @@ const handleRemoveCoupon = () => {
         
                 <div className="col-span-5 mx-2 border-l-[0px] border-slate-200 pl-4 text-[14px] 2xl:ml-4 xl:ml-4 lg:ml-4 2xl:border-l-[1px] xl:border-l-[1px] lg:border-l-[1px]">
                      <div className='mt-2 '>
-                         <h1 className='font1 text-[#535766] '>PRICE DETAILS<span className='text-[12px]'>&nbsp;({bagloading === false && bag.orderItems.length} items)</span></h1>
+                         <h1 className='font1 text-[#535766] '>PRICE DETAILS<span className='text-[12px]'>&nbsp;({bagItems.length} items)</span></h1>
                          <div className='text-[#535766] relative mt-2'>Total MRP<span className='absolute right-0'>&#8377;&nbsp;{mrp}</span></div>
                          <div className='text-[#535766] relative mt-2'>Discount on MRP<span className='absolute right-0 text-[#0db7af]'>-&#8377;&nbsp;{Math.round(ds)}</span></div>
                          

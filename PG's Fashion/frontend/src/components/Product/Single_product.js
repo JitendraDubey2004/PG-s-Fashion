@@ -9,7 +9,7 @@ import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 
 const Single_product = ({ pro }) => {
-
+    const images = Array.isArray(pro.images) ? pro.images.filter((image) => image && image.url) : [];
 
     let slideIndex = 1;
 
@@ -24,6 +24,7 @@ const Single_product = ({ pro }) => {
         let slides = document.getElementsByClassName(pro.style_no);
         let dots = document.getElementsByClassName(`${pro.style_no}1`);
 
+        if (slides.length === 0) return;
         if (n > slides.length) { slideIndex = 1 }
         if (n < 1) { slideIndex = slides.length }
         for (i = 0; i < slides.length; i++) {
@@ -53,6 +54,8 @@ const Single_product = ({ pro }) => {
     var timer;
 
     const changeimg = () => {
+        if (images.length < 2) return;
+
         let i = 1;
         timer = setInterval(function () {
 
@@ -77,27 +80,21 @@ const Single_product = ({ pro }) => {
 
     return (
         <Fragment>
-            {
-                pro.images[0].url &&
-
-                <Fragment>
-                    <Link to={`/products/${pro._id}`} target='_blank' >
+                    <Link to={`/products/${pro._id}`}>
                         <li className=' w-full border-[1px] 
             border-slate-200 grid-cols-1 2xl:border-none xl:border-none lg:border-none 
               relative ' onMouseEnter={() => (showdiv(), changeimg())} onMouseLeave={() => (notshowdiv(), stopchangeimg())}>
 
                             <div className="slideshow-container min-h-[200px]">
 
-                                {
-                                    pro.images.map((im) => (
+                                {images.length > 0 ? images.map((im) => (
 
                                         <div className={`${pro.style_no} fade relative `} >
                                             <LazyLoadImage src={im.url}  className="w-full" width='100%'  alt='product' effect='blur' />
                                             {/* <div className='absolute bottom-2 left-2 bg-white rounded-full px-2 text-[10px] font1 flex py-[2px] items-center'>
                                                 3.6&nbsp;<AiFillStar className='text-[#0db7af]' />&nbsp;|&nbsp;2k</div> */}
                                         </div>
-                                    ))
-                                }
+                                    )) : <div className="flex min-h-[200px] items-center justify-center bg-slate-100 text-sm text-slate-500">Image unavailable</div>}
 
                             </div>
 
@@ -111,7 +108,7 @@ const Single_product = ({ pro }) => {
 
                             <div className={`${pro.style_no}hover hidden absolute pb-6 bottom-0 w-full bg-[#ffffff]  mx-auto `}>
                                 <div className='text-center mb-2'>
-                                    {pro.images.map((img, i) => (
+                                    {images.map((img, i) => (
                                         <span className={`${pro.style_no}1 dot `} onClick={() => (currentSlide(i + 1))} ></span>
 
                                     ))}
@@ -130,11 +127,6 @@ const Single_product = ({ pro }) => {
 
                         </li>
                     </Link>
-
-
-                </Fragment>
-
-            }
         </Fragment>
 
     )

@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom"
+import { BrowserRouter as Router, Route, Routes, Navigate, Link } from "react-router-dom"
 import React, {useState} from 'react';
 import { useSelector, useDispatch} from 'react-redux'
 import './App.css';
@@ -8,12 +8,11 @@ import MNavbar from "./components/Navbar/MobileNav/MNavbar.js";
 import Login from "./components/Login/Login";
 import Otpverify from "./components/Login/otpverify";
 import Registeruser  from "./components/Login/Registeruser";
-import { getuser, clearErrors } from "./action/useraction";
+import { getuser } from "./action/useraction";
 import Overview from "./components/Login/Dashboard/overview";
 import Allproductpage from "./components/Product/Allproduct";
 import Ppage from "./components/Productpage/Ppage";
 import MPpage from "./components/Productpage/MPpage";
-import Footer from "./components/Footer/Footer";
 import Coupon from "./components/Coupon/Coupon";
 import Wishlist from "./components/Wishlist/Wishlist";
 import Bag from './components/Bag/Bag'
@@ -26,21 +25,37 @@ import Account from "./components/Login/Account";
 import VisualSearchPage from "./components/VisualSearch/VisualSearchPage";
 import Dashboard from "./components/Admin/Dashboard";
 import 'react-lazy-load-image-component/src/effects/blur.css';
+import HelpPage from './components/Footer/HelpPage';
 
+const ResponsiveProductPage = () => {
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024)
+
+  React.useEffect(() => {
+    const updateViewport = () => setIsMobile(window.innerWidth <= 1024)
+    window.addEventListener('resize', updateViewport)
+    return () => window.removeEventListener('resize', updateViewport)
+  }, [])
+
+  return isMobile ? <MPpage /> : <Ppage />
+}
+
+const NotFound = () => (
+  <main className='mx-auto max-w-3xl px-6 py-20 text-center'>
+    <h1 className='font1 text-3xl font-semibold'>Page not found</h1>
+    <p className='mt-3 text-slate-600'>The page may have moved or the link may be incorrect.</p>
+    <Link to='/' className='mt-6 inline-block text-[#ff3f6c] underline'>Return to PG's Fashion</Link>
+  </main>
+)
 
 function App() {
   const dispatch = useDispatch()
-  const {loading, user, isAuthentication, error} = useSelector(state => state.user)
+  const {loading, user, isAuthentication} = useSelector(state => state.user)
 
- const [state, setstate] = useState(false)
-  
   React.useEffect(() => {
-    if (state ===  false) {
-      dispatch(getuser())
-      setstate(true)
-    }
-    
-  
+     dispatch(getuser())
+   }, [dispatch])
+
+   React.useEffect(() => {
     let url = document.URL
     if (url.includes('&')) {
       if (!url.includes('?')) {
@@ -65,7 +80,7 @@ function App() {
         }
     }
     
-   }, [dispatch, isAuthentication]);
+   }, [isAuthentication]);
  
   return (
     <Router>
@@ -82,8 +97,7 @@ function App() {
         {loading === false && (isAuthentication && <Route path='/dashboard' element={<Overview user={user}/>}/>)}
         {loading === false && (isAuthentication === false &&<Route path="/dashboard" element={<Navigate to="/" />} />)}
         <Route path='/products' element={<Allproductpage/>}/>
-       {window.screen.width > 1024 && <Route path='/products/:id' element={ <Ppage/>}/>}
-      {window.screen.width < 1024 && <Route path='/products/:id' element={<MPpage/>}/>}
+      <Route path='/products/:id' element={<ResponsiveProductPage />}/>
       <Route path='/my_wishlist' element={<Wishlist user={isAuthentication}/>}/>
       <Route path='/bag' element={<Bag user={user}/>}/>
       <Route path='/address/bag' element={<Address user={user}/>}/>
@@ -93,6 +107,8 @@ function App() {
       <Route path='/me' element={<Account />}/>
       <Route path='/visual-search' element={<VisualSearchPage />}/>
       <Route path='/admin/dashboard' element={<Dashboard />}/>
+      <Route path='/help/:topic' element={<HelpPage />}/>
+      <Route path='*' element={<NotFound />}/>
       </Routes>
       
       

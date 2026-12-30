@@ -1,0 +1,311 @@
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+  align-items: center;
+  width: 100%;
+  min-height: 470px;
+  margin: 0 auto 54px;
+  padding: clamp(36px, 6vw, 82px);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 84% 18%, rgba(255, 63, 108, 0.16), transparent 27%),
+    radial-gradient(circle at 72% 88%, rgba(13, 183, 175, 0.16), transparent 30%),
+    linear-gradient(120deg, #fff8f4 0%, #fff4f7 49%, #effaf8 100%);
+  box-shadow: 0 24px 70px rgba(40, 44, 63, 0.09);
+}
+
+.home-hero__backdrops {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-hero__background-carousel,
+.home-hero__background-carousel .carousel,
+.home-hero__background-carousel .slider-wrapper,
+.home-hero__background-carousel .slider,
+.home-hero__background-carousel .slide,
+.home-hero__background-slide {
+  width: 100%;
+  height: 100%;
+}
+
+.home-hero__background-carousel .slide {
+  overflow: hidden;
+  background: transparent;
+}
+
+.home-hero__background-slide img {
+  display: block;
+  width: 85%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 25% center;
+}
+
+.home-hero__backdrop-shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(255, 248, 244, 0.72) 0%, rgba(255, 244, 247, 0.64) 39%, rgba(255, 244, 247, 0.38) 67%, rgba(255, 255, 255, 0.9) 100%),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.2), transparent 45%);
+  pointer-events: none;
+}
+
+.home-hero__content {
+  position: relative;
+  z-index: 2;
+  max-width: 590px;
+}
+
+.home-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  color: #747080;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.home-hero__eyebrow span,
+.home-hero__note-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff3f6c, #0db7af);
+}
+
+.home-hero h1 {
+  margin: 0;
+  color: #27263a;
+  font-size: clamp(46px, 6vw, 78px);
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 0.99;
+}
+
+.home-hero h1 em {
+  color: #ff3f6c;
+  font-family: 'Brush Script MT', 'Segoe Script', cursive;
+  font-size: 1.13em;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.home-hero__description {
+  max-width: 430px;
+  margin: 22px 0 28px;
+  color: #737181;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.home-hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.home-hero__button,
+.home-hero__secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.home-hero__button {
+  padding: 0 22px;
+  color: #fff;
+  background: #29283b;
+  box-shadow: 0 10px 22px rgba(41, 40, 59, 0.16);
+}
+
+.home-hero__button:hover {
+  transform: translateY(-2px);
+  background: #ff3f6c;
+  box-shadow: 0 14px 28px rgba(255, 63, 108, 0.24);
+}
+
+.home-hero__secondary {
+  color: #4c4a5d;
+}
+
+.home-hero__secondary:hover {
+  color: #0b9690;
+}
+
+.home-hero__note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 32px;
+  color: #8a8796;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.home-hero__art {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 365px;
+  place-items: center;
+}
+
+.home-hero__orbit {
+  position: absolute;
+  width: 330px;
+  height: 330px;
+  border: 1px solid rgba(255, 63, 108, 0.15);
+  border-radius: 50%;
+}
+
+.home-hero__orbit--two {
+  width: 270px;
+  height: 270px;
+  border-color: rgba(13, 183, 175, 0.22);
+}
+
+.home-hero__floating {
+  position: absolute;
+  z-index: 2;
+  padding: 11px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.83);
+  box-shadow: 0 10px 28px rgba(40, 44, 63, 0.1);
+  color: #5d596c;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  backdrop-filter: blur(8px);
+}
+
+.home-hero__floating--top {
+  top: 30px;
+  right: 1%;
+  color: #ff3f6c;
+}
+
+.home-hero__floating--bottom {
+  bottom: 32px;
+  left: 0;
+  color: #0b9690;
+}
+
+.hide-scroll-bar {
+  scrollbar-width: none;
+}
+
+.hide-scroll-bar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+    width: 100%;
+    min-height: 0;
+    margin: 0 auto 34px;
+    padding: 34px 24px 18px;
+    border-radius: 0;
+  }
+
+  .home-hero__background-slide img {
+    width: 100%;
+    object-position: 40% center;
+  }
+
+  .home-hero__backdrop-shade {
+    background:
+      linear-gradient(180deg, rgba(255, 248, 244, 0.62) 0%, rgba(255, 244, 247, 0.52) 58%, rgba(239, 250, 248, 0.3) 100%),
+      linear-gradient(90deg, rgba(255, 248, 244, 0.12), transparent);
+  }
+
+  .home-hero__eyebrow {
+    margin-bottom: 16px;
+    font-size: 9px;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(43px, 13vw, 62px);
+  }
+
+  .home-hero__description {
+    margin: 16px 0 20px;
+    font-size: 14px;
+  }
+
+  .home-hero__actions {
+    gap: 12px;
+  }
+
+  .home-hero__button,
+  .home-hero__secondary {
+    min-height: 44px;
+    font-size: 11px;
+  }
+
+  .home-hero__button {
+    padding: 0 16px;
+  }
+
+  .home-hero__note {
+    margin-top: 20px;
+    font-size: 10px;
+  }
+
+  .home-hero__art {
+    min-height: 280px;
+    margin-top: 6px;
+  }
+
+  .home-hero__orbit {
+    width: 250px;
+    height: 250px;
+  }
+
+  .home-hero__orbit--two {
+    width: 205px;
+    height: 205px;
+  }
+
+  .home-hero__floating {
+    padding: 9px 11px;
+    font-size: 8px;
+  }
+
+  .home-hero__floating--top {
+    top: 12px;
+    right: 0;
+  }
+
+  .home-hero__floating--bottom {
+    bottom: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__button,
+  .home-hero__secondary {
+    transition: none;
+  }
+}

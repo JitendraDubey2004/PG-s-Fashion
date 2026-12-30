@@ -10,7 +10,7 @@ const Coupon = () => {
 
     <div  >
         {
-            window.screen.width > 1024 &&
+            window.innerWidth > 1024 &&
 
             
                 <div className='fixed w-max  right-0 top-1/3 z-10 flex'>

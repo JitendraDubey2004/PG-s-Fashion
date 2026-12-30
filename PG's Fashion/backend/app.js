@@ -33,7 +33,13 @@ app.use('/api/v1', Stylist)
 
 app.use(express.static(path.join(__dirname, "../frontend/build")));
 
-app.get("*", (req, res) => {
+app.get("*", (req, res, next) => {
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({
+      success: false,
+      message: `API route not found: ${req.method} ${req.originalUrl}`,
+    });
+  }
   res.sendFile(path.resolve(__dirname, "../frontend/build/index.html"));
 });
 
